@@ -21,7 +21,7 @@
     $('state').hidden = false;
     $('state').innerHTML = `<div class="empty">
       <span class="empty__icon"><span class="icon">${icon}</span></span>
-      <p class="empty__title">${esc(title)}</p>
+      <h1 class="empty__title">${esc(title)}</h1>
       ${text ? `<p class="empty__text">${esc(text)}</p>` : ''}
       ${action || ''}
     </div>`;
@@ -63,6 +63,10 @@
   $('state').hidden = true;
   $('hero').hidden = false;
   $('powered').hidden = preview;
+  // Canal de denúncia: abre o e-mail do responsável já com a loja identificada
+  $('report-link').setAttribute('href', 'mailto:v.alerrandro.t@gmail.com?subject=' +
+    encodeURIComponent('Denúncia de loja @' + (p.username || '')) +
+    '&body=' + encodeURIComponent('Loja: ' + D.storeUrl(p.username || '') + '\n\nMotivo da denúncia:\n'));
   $('preview-banner').hidden = !preview;
   $('btn-back').hidden = !preview;
   $('brand').hidden = preview;

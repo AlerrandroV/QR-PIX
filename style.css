@@ -988,7 +988,7 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
   width: 28px; height: 28px;
   border-radius: var(--shape-full);
   display: grid; place-items: center;
-  border: 2px solid var(--md-sys-color-outline-variant);
+  border: 2px solid var(--md-sys-color-outline);
   font-size: 13px; font-weight: 500;
   transition: all var(--duration-medium) var(--motion-standard);
 }
@@ -1238,6 +1238,53 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
 /* ---- Linha com switch ---- */
 label.list-item md-switch { flex-shrink: 0; }
 
+/* ---- Acessibilidade ---- */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2000;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--shape-md);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+
+/* Opção ativa do autocomplete (teclado) */
+.suggestions .list-item.is-active { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+/* Seletor de cor: o anel de foco fica no contêiner, que não é cortado */
+.swatch:focus-within { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+/* Rodapé legal (página pública da loja) */
+.legal-footer {
+  text-align: center;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 18px;
+  padding-inline: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.legal-footer a { color: var(--md-sys-color-primary); }
+
+/* Respeita a preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spin { animation: none; }
+}
+
 /* =================================================================
    10. MATERIAL WEB — AJUSTES GLOBAIS
    Mesma forma e altura para todo componente, em toda tela.
@@ -1253,6 +1300,7 @@ label.list-item md-switch { flex-shrink: 0; }
   --md-outlined-button-label-text-size: 15px;
   --md-dialog-container-shape: var(--shape-xl);
   --md-filter-chip-container-shape: var(--shape-sm);
+  --md-filter-chip-outline-color: var(--md-sys-color-outline);
   --md-assist-chip-container-shape: var(--shape-sm);
 }
 

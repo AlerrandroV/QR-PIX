@@ -36,6 +36,8 @@
   $('info-key-type').textContent = 'Chave PIX · ' + (KEY_TYPES[t.keyType]?.label || t.keyType);
   $('info-key').textContent = t.key;
   $('copypaste-code').textContent = payload;
+  $('qr-output').setAttribute('aria-label',
+    `QR Code PIX para ${t.name}${t.value ? ', valor ' + formatCurrency(t.value) : ', valor livre'}. O mesmo código, em texto, está na seção Pix Copia e Cola logo abaixo.`);
 
   // ── QR Code ───────────────────────────────────────────────────
   const cfg = qrSettings.load();

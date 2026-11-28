@@ -37,7 +37,7 @@
     <div class="page">
 
       <section class="card card--center" aria-label="QR Code para pagamento">
-        <div class="qr-frame" id="qr-output"></div>
+        <div class="qr-frame" id="qr-output" role="img" aria-label="QR Code PIX. O mesmo código, em texto, está na seção Pix Copia e Cola logo abaixo."></div>
         <div>
           <p class="headline" id="info-value">—</p>
           <p class="card__text" id="info-to">—</p>
@@ -59,7 +59,7 @@
 
       <section class="banner banner--info" aria-label="Aviso sobre pagamento">
         <span class="icon">info</span>
-        <span class="body">O QR PIX <strong>não confirma pagamentos</strong>. Antes de entregar o produto, confira o recebimento no app do seu banco: comprovante em imagem pode ser falso.</span>
+        <span class="body"><strong>Quem vai pagar:</strong> no app do seu banco, confira se o nome do recebedor é o que você espera antes de confirmar. <strong>Quem vai receber:</strong> o QR PIX não confirma pagamentos; confira o recebimento no seu banco antes de entregar o produto, porque comprovante em imagem pode ser falso.</span>
       </section>
 
       <section class="section" aria-labelledby="sec-details">
@@ -92,7 +92,7 @@
     </div>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-outlined-button id="btn-download">
       <md-icon slot="icon">download</md-icon>
       Baixar
@@ -101,7 +101,7 @@
       <md-icon slot="icon">share</md-icon>
       Compartilhar
     </md-filled-button>
-  </footer>
+  </div>
 
   <script src="generate-qr-pix.js"></script>
 </body>

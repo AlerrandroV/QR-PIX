@@ -27,6 +27,7 @@ const PRECACHE_URLS = [
   './store.html',
   './sobre.html',
   './termos.html',
+  './privacidade.html',
   './licencas.html',
   './style.css',
   './ui.js',

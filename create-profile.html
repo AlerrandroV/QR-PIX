@@ -48,6 +48,7 @@
 
       <!-- ===== Etapa 1: Dados PIX ===== -->
       <div class="step" data-step="1">
+        <p class="section__hint">Estes dados ficam <strong>só neste aparelho</strong>. Só vai para a internet o que você escolher publicar na última etapa. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.</p>
         <section class="section" aria-labelledby="s1-owner">
           <div class="section__header"><h2 class="section__title" id="s1-owner">Titular</h2></div>
           <div class="card form">
@@ -58,7 +59,7 @@
               <md-icon slot="leading-icon">location_on</md-icon>
             </md-outlined-text-field>
             <div class="field">
-              <md-outlined-text-field id="field-bank" label="Banco ou instituição" autocomplete="off" required no-asterisk>
+              <md-outlined-text-field id="field-bank" label="Banco ou instituição (opcional)" autocomplete="off">
                 <md-icon slot="leading-icon">account_balance</md-icon>
               </md-outlined-text-field>
             </div>
@@ -156,22 +157,31 @@
             <span class="list-item__leading"><span class="icon">public</span></span>
             <span class="list-item__content">
               <span class="list-item__headline">Publicar loja agora</span>
-              <span class="list-item__supporting list-item__supporting--wrap" id="review-link"></span>
+              <span class="list-item__supporting list-item__supporting--wrap">Deixa nome, cidade, descrição, foto, WhatsApp, Instagram e produtos visíveis a qualquer pessoa com o link: <span id="review-link"></span></span>
             </span>
-            <md-switch id="chk-publish" selected aria-label="Publicar loja agora"></md-switch>
+            <md-switch id="chk-publish" aria-label="Publicar loja agora"></md-switch>
+          </label>
+          <label class="list-item list-item--action list-item--two-line" id="pix-row">
+            <span class="list-item__leading"><span class="icon">pix</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline">Aceitar PIX na loja</span>
+              <span class="list-item__supporting list-item__supporting--wrap">Mostra sua chave PIX a quem visitar a loja, com o botão “Pagar com PIX”. Se for CPF, telefone ou e-mail, ela ficará pública: prefira uma chave aleatória.</span>
+            </span>
+            <md-switch id="chk-pix" aria-label="Aceitar PIX na loja"></md-switch>
           </label>
         </section>
 
         <section class="section" aria-labelledby="s3-terms">
-          <div class="section__header"><h2 class="section__title" id="s3-terms">Termos de uso</h2></div>
+          <div class="section__header"><h2 class="section__title" id="s3-terms">Termos e privacidade</h2></div>
           <div class="card">
             <p class="card__text">
-              Ao criar o perfil você confirma que os dados são verdadeiros, de sua titularidade, e concorda com os
-              <a href="termos.html">Termos de uso</a>.
+              Ao criar o perfil você confirma que os dados são verdadeiros e de sua titularidade. Leia os
+              <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a
+              <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.
             </p>
             <label class="check-row">
               <md-checkbox id="chk-terms" touch-target="wrapper"></md-checkbox>
-              <span class="body-lg">Li e aceito os termos</span>
+              <span class="body-lg">Li e aceito os Termos de uso e a Política de privacidade</span>
             </label>
           </div>
         </section>
@@ -180,13 +190,13 @@
     </div>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-outlined-button id="btn-prev" class="app-footer__secondary" hidden>Voltar</md-outlined-button>
     <md-filled-button id="btn-next" trailing-icon>
       <span id="btn-next-label">Continuar</span>
       <md-icon slot="icon" id="btn-next-icon">arrow_forward</md-icon>
     </md-filled-button>
-  </footer>
+  </div>
 
   <script type="module" src="create-profile.js"></script>
 </body>

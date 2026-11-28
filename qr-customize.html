@@ -36,7 +36,7 @@
     <div class="page">
 
       <div class="sticky-preview">
-        <div class="qr-frame" id="qr-canvas" aria-label="Pré-visualização"></div>
+        <div class="qr-frame" id="qr-canvas" role="img" aria-label="Pré-visualização do QR Code com o estilo escolhido"></div>
       </div>
 
       <!-- Pontos -->
@@ -175,12 +175,12 @@
     </div>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-filled-button id="btn-save" disabled>
       <md-icon slot="icon">check</md-icon>
       Salvar estilo
     </md-filled-button>
-  </footer>
+  </div>
 
   <script src="qr-customize.js"></script>
 </body>

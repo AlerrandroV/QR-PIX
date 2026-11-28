@@ -9,13 +9,14 @@ rules_version = '2';
 //   stores/{username}                  vitrine pública (leitura livre)
 //   stores/{username}/products/{id}    produtos da vitrine
 //   owners/{uid}                       qual @ pertence a cada conta (privado)
-//   profiles/{id}                      legado v1.0 (somente leitura)
+//   profiles/{id}                      legado v1.0 (fechado; a ser apagado)
 //
 // Garantias
 //   • Só o dono (ownerUid) altera ou apaga a própria loja e produtos.
 //   • Cada conta (uid) tem no máximo UMA loja: evita reservar @ em massa.
 //   • Campos validados em tipo e tamanho; nenhum campo extra é aceito.
 //   • Nomes reservados (admin, qrpix…) não podem ser usados.
+//   • Não é possível LISTAR lojas de terceiros (só buscar por @): sem coleta em massa.
 // =====================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -69,7 +70,10 @@ service cloud.firestore {
     }
 
     match /stores/{username} {
-      allow read: if true;
+      // Ler UMA loja (por @) é público; LISTAR lojas não é: impede varrer o banco inteiro
+      // para coletar WhatsApp e chaves PIX. O dono lista só as próprias (where ownerUid == uid).
+      allow get: if true;
+      allow list: if signedIn() && resource.data.ownerUid == me();
 
       // Criar: precisa estar registrado como o @ desta conta (lote com owners/{uid})
       allow create: if signedIn()
@@ -99,7 +103,7 @@ service cloud.firestore {
       }
 
       match /products/{productId} {
-        allow read: if true;
+        allow get, list: if true;
 
         // getAfter: a loja pode ser criada no mesmo lote dos produtos
         allow create, update: if signedIn()
@@ -132,9 +136,10 @@ service cloud.firestore {
     }
 
     // ---------- Legado da v1.0 ----------
+    // Perfis antigos (com chave PIX e, em alguns IDs, a chave em base64) ficam
+    // totalmente fechados até serem apagados (docs/LGPD-OPERACAO.md).
     match /profiles/{id} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
   }
 }

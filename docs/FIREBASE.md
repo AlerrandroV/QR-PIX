@@ -76,7 +76,7 @@ Enquanto a chave estiver vazia, o App Check fica desligado e o app funciona como
 stores/{username}                  vitrine pública (leitura livre)
 stores/{username}/products/{id}    produtos
 owners/{uid}                       qual @ pertence a cada conta (privado)
-profiles/{id}                      legado da v1.0 (somente leitura)
+profiles/{id}                      legado da v1.0 (FECHADO; apagar: docs/LGPD-OPERACAO.md)
 ```
 
 ## O que as regras garantem
@@ -86,6 +86,8 @@ profiles/{id}                      legado da v1.0 (somente leitura)
 - Campos validados em tipo e tamanho (nome até 60 caracteres, foto do perfil até 120 KB, foto de produto até 250 KB, preço inteiro e não negativo…). Campos desconhecidos são recusados.
 - Nomes reservados (`admin`, `qrpix`, `suporte`…) não podem ser usados.
 - Ninguém lê `owners/{uid}` de outra conta.
+- **Não é possível listar lojas de terceiros**: só buscar uma loja pelo @. Isso impede varrer o banco para coletar WhatsApp e chaves PIX. O dono lista apenas as próprias.
+- A coleção antiga `profiles` (v1.0) está fechada: ninguém lê nem escreve. **Apague-a** (veja `docs/LGPD-OPERACAO.md`).
 
 ## O que as regras **não** garantem
 

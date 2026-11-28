@@ -28,6 +28,7 @@
 
   <main class="app-main">
     <form class="page" id="form" novalidate>
+      <p class="section__hint">Estes dados ficam <strong>só neste aparelho</strong>. <a href="privacidade.html">Política de privacidade</a>.</p>
 
       <section class="section" aria-labelledby="sec-owner">
         <div class="section__header"><h2 class="section__title" id="sec-owner">Quem recebe</h2></div>
@@ -36,7 +37,7 @@
             <md-icon slot="leading-icon">person</md-icon>
           </md-outlined-text-field>
           <div class="field">
-            <md-outlined-text-field id="field-bank" label="Banco ou instituição" autocomplete="off" required no-asterisk>
+            <md-outlined-text-field id="field-bank" label="Banco ou instituição (opcional)" autocomplete="off">
               <md-icon slot="leading-icon">account_balance</md-icon>
             </md-outlined-text-field>
           </div>
@@ -59,12 +60,12 @@
     </form>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-filled-button id="btn-confirm" trailing-icon disabled>
       Salvar e definir valor
       <md-icon slot="icon">arrow_forward</md-icon>
     </md-filled-button>
-  </footer>
+  </div>
 
   <script src="key-form.js"></script>
   <script>
@@ -83,7 +84,7 @@
       KeyForm.bankAutocomplete(bank, update);
 
       function update() {
-        btn.disabled = !(name.value.trim() && bank.value.trim() && keyForm.isValid());
+        btn.disabled = !(name.value.trim() && keyForm.isValid());
       }
       name.addEventListener('input', update);
 

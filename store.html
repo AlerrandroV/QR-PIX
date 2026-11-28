@@ -22,7 +22,7 @@
     <md-icon-button data-nav="back" data-fallback="profile.html" aria-label="Voltar" id="btn-back" hidden>
       <md-icon>arrow_back</md-icon>
     </md-icon-button>
-    <h1 class="app-bar__title" id="preview-title" hidden>Pré-visualização</h1>
+    <span class="app-bar__title" id="preview-title" hidden>Pré-visualização</span>
     <a class="brand" href="index.html" id="brand" aria-label="QR PIX">
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name" id="bar-title">QR-PIX</span>
@@ -66,13 +66,18 @@
         <div class="product-grid" id="grid"></div>
       </section>
 
-      <p class="section__hint center" id="powered" hidden>
-        Loja criada com <a href="index.html">QR PIX</a> — catálogo e cobranças PIX grátis.
-      </p>
+      <footer class="legal-footer" id="powered" hidden>
+        <p>Venda feita diretamente entre você e a loja: o <a href="index.html">QR PIX</a> não recebe pagamentos nem entrega produtos.</p>
+        <p class="legal-footer__links">
+          <a href="termos.html">Termos</a> ·
+          <a href="privacidade.html">Privacidade</a> ·
+          <a id="report-link" href="mailto:v.alerrandro.t@gmail.com">Denunciar esta loja</a>
+        </p>
+      </footer>
     </div>
   </main>
 
-  <footer class="app-footer" id="footer" hidden>
+  <div class="app-footer" id="footer" hidden>
     <md-outlined-button id="btn-pix" class="app-footer__secondary" hidden>
       <md-icon slot="icon">pix</md-icon>
       Pagar
@@ -81,7 +86,7 @@
       <md-icon slot="icon" id="btn-contact-icon">chat</md-icon>
       <span id="btn-contact-label">Chamar no WhatsApp</span>
     </md-filled-button>
-  </footer>
+  </div>
 
   <script src="store.js"></script>
 </body>

@@ -64,6 +64,9 @@
   const EMPTY_PROFILE = {
     name: '', city: '', bank: '', keyType: '', pixKey: '',
     username: '', avatarDataUrl: '', bio: '', whatsapp: '', instagram: '',
+    showPix: false,            // mostrar a chave PIX na loja pública (consentimento específico; padrão: não)
+    termsVersion: '',          // versão dos Termos aceita (fica só no aparelho)
+    termsAcceptedAt: null,
     published: false,          // vendedor quer a loja visível publicamente
     publishedUsername: '',     // último @ publicado (p/ remover se mudar)
     dirty: false,              // há alterações locais não publicadas
@@ -87,6 +90,9 @@
       keyType: KEYTYPES_OK.includes(p.keyType) ? p.keyType : '', pixKey: txt(p.pixKey, 80),
       username, whatsapp: txt(p.whatsapp, 30), instagram: txt(p.instagram, 40),
       avatarDataUrl: window.QrUI.safeImageUrl(p.avatarDataUrl),
+      showPix: p.showPix === true,
+      termsVersion: txt(p.termsVersion, 20),
+      termsAcceptedAt: Number.isFinite(Number(p.termsAcceptedAt)) && p.termsAcceptedAt ? Number(p.termsAcceptedAt) : null,
     };
   }
 
@@ -181,7 +187,9 @@
       name: p.name, city: p.city, bio: p.bio, username: p.username.toLowerCase(),
       avatarDataUrl: p.avatarDataUrl || null,
       whatsapp: p.whatsapp || '', instagram: p.instagram || '',
-      bank: p.bank, keyType: p.keyType, pixKey: p.pixKey,
+      // Minimização: a chave PIX (muitas vezes CPF ou telefone) só vai à vitrine com
+      // o consentimento específico do vendedor. O banco nunca é publicado.
+      keyType: p.showPix ? p.keyType : '', pixKey: p.showPix ? p.pixKey : '',
     };
   }
   function publicProduct(x) {
@@ -299,6 +307,18 @@
       await (await remote()).signOutAccount();
       emit('account', {});
     },
+    // Exclui a conta na nuvem: remove loja, produtos, registro de dono e o login.
+    // Os dados guardados NESTE aparelho continuam (use wipeLocal para apagá-los).
+    async deleteAccount() {
+      const res = await (await remote()).deleteAccount();
+      if (res && res.ok) {
+        const p = await profile.get();
+        if (p) await kvSet('profile', { ...p, published: false, publishedUsername: '', dirty: false, lastSyncAt: Date.now() });
+        emit('change', { what: 'profile' });
+        emit('account', {});
+      }
+      return res;
+    },
     // Loja que pertence à conta atual no servidor, ou null
     async cloudStore() {
       const api = await remote();
@@ -329,7 +349,21 @@
     autoSync();
   }
 
+  // Apaga TODOS os dados deste aparelho (perfil, catálogo, chaves, preferências e sessão)
+  async function wipeLocal() {
+    try { (await db()).close(); } catch {}
+    dbPromise = null;
+    await new Promise((resolve) => {
+      const req = indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    });
+    try { localStorage.clear(); } catch {}
+    try { sessionStorage.clear(); } catch {}
+    emit('change', { what: 'all' });
+  }
+
   window.QrData = {
+    wipeLocal,
     importAll, account,
     profile, products, sync, autoSync, isUsernameAvailable, fetchPublicStore,
     whatsappNumber, whatsappLink, instagramHandle, instagramLink, storeUrl,

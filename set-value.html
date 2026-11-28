@@ -67,12 +67,12 @@
     </div>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-filled-button id="btn-confirm" trailing-icon>
       Gerar QR Code
       <md-icon slot="icon">qr_code_2</md-icon>
     </md-filled-button>
-  </footer>
+  </div>
 
   <script>
     (function () {
@@ -112,7 +112,7 @@
         if (/^[0-9]$/.test(e.key)) press(e.key);
         else if (e.key === 'Backspace') press('del');
         else if (e.key === 'Delete' || e.key === 'Escape') press('clear');
-        else if (e.key === 'Enter') confirm();
+        else if (e.key === 'Enter' && !e.target.closest('button, a, md-icon-button, md-filled-button, md-text-button')) confirm();
       });
 
       function confirm() {

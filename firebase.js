@@ -26,7 +26,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, signInWithCredential,
-  linkWithPopup, GoogleAuthProvider, signOut as fbSignOut,
+  linkWithPopup, reauthenticateWithPopup, deleteUser, GoogleAuthProvider, signOut as fbSignOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, getDocs, collection, query, where, limit, writeBatch, serverTimestamp,
@@ -131,15 +131,12 @@ export async function signOutAccount() {
 export async function isUsernameAvailable(username) {
   const id = username.toLowerCase();
   if (RESERVED.includes(id)) return false;
-  const [store, legacy] = await Promise.all([
-    getDoc(doc(db, STORES, id)),
-    getDoc(doc(db, 'profiles', id)).catch(() => null), // coleção da v1.0
-  ]);
+  const store = await getDoc(doc(db, STORES, id));
   if (store.exists()) {
     const uid = await ensureOwner();
     return !!uid && store.data().ownerUid === uid;
   }
-  return !(legacy && legacy.exists());
+  return true;
 }
 
 async function queueStoreDelete(batch, id) {
@@ -206,6 +203,41 @@ export async function fetchStore(username) {
   const products = items.docs.map((d) => d.data()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const { ownerUid, productCount, updatedAt, ...profile } = snap.data();
   return { profile, products: products.map(({ ownerUid: _o, order, ...p }) => p) };
+}
+
+// Exclui a conta: apaga a(s) loja(s) do dono e depois o usuário do Firebase Authentication.
+// Retorna { ok } ou { ok:false, partial, cancelled, error }.
+export async function deleteAccount() {
+  await authReady;
+  const user = auth.currentUser;
+  if (!user) return { ok: true };
+  const uid = user.uid;
+  try {
+    // 1) Lojas do dono (o registro owners/{uid} é removido junto, por unpublishStore)
+    const mine = await getDocs(query(collection(db, STORES), where('ownerUid', '==', uid)));
+    for (const d of mine.docs) await unpublishStore(d.id);
+    const owner = await getDoc(doc(db, OWNERS, uid));
+    if (owner.exists()) { const b = writeBatch(db); b.delete(owner.ref); await b.commit().catch(() => {}); }
+  } catch (err) {
+    return { ok: false, error: err.code || err.message };
+  }
+  // 2) O usuário. Contas Google podem pedir um login recente.
+  try {
+    await deleteUser(user);
+  } catch (err) {
+    if (err.code === 'auth/requires-recent-login') {
+      try {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+        await deleteUser(user);
+      } catch (e2) {
+        const cancelled = e2.code === 'auth/popup-closed-by-user' || e2.code === 'auth/cancelled-popup-request';
+        return { ok: false, partial: true, cancelled, error: e2.code || e2.message };
+      }
+    } else {
+      return { ok: false, partial: true, error: err.code || err.message };
+    }
+  }
+  return { ok: true };
 }
 
 // A loja que pertence à conta atual (para recuperar em outro aparelho)

@@ -98,7 +98,7 @@
 
   async function afterSignIn(res) {
     if (!res.switched) {
-      UI.snackbar('Conta conectada. Sua loja está protegida.');
+      UI.snackbar('Conta conectada. Você poderá recuperar sua loja em outro aparelho.');
       return;
     }
     // O Google já tinha uma conta (ex.: outro aparelho): passamos a usar ela
@@ -150,6 +150,24 @@
     await render();
   });
 
+  // Excluir conta (LGPD, art. 18, VI): remove loja, produtos e login dos servidores
+  $('acc-delete').addEventListener('click', async () => {
+    const ok = await UI.confirm({
+      icon: 'delete_forever',
+      title: 'Excluir minha conta?',
+      body: 'Sua loja, seus produtos e o login (inclusive o Google vinculado) serão removidos dos servidores. Os dados salvos neste aparelho continuam, e você pode apagá-los em Ajustes. Não dá para desfazer.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!ok) return;
+    UI.snackbar('Excluindo…', { duration: 0 });
+    const res = await D.account.deleteAccount();
+    if (res.ok) UI.snackbar('Conta excluída');
+    else if (res.cancelled) UI.snackbar('Exclusão cancelada. Sua loja foi removida, mas o login ainda existe.', { duration: 7000 });
+    else UI.snackbar('Não foi possível excluir agora. Tente de novo.', { duration: 6000 });
+    await render();
+  });
+
   $('acc-restore').addEventListener('click', async () => {
     if (cloudStore) { await restoreFromCloud(cloudStore); await render(); }
   });
@@ -176,6 +194,8 @@
     $('p-contacts').innerHTML = contactsHtml(p);
 
     $('pub-switch').selected = !!p.published;
+    $('pix-switch').selected = !!p.showPix;
+    $('pix-switch').disabled = !p.published;
     $('pub-hint').textContent = p.username
       ? D.storeUrl(p.username).replace(/^https?:\/\//, '')
       : 'Defina um nome de usuário (@) para ter um link próprio';
@@ -216,6 +236,16 @@
       if (go) location.href = 'profile-edit.html#username';
       return;
     }
+    if (sw.selected) {
+      // Consentimento: publicar é uma escolha explícita, com o que ficará visível dito claramente
+      const ok = await UI.confirm({
+        icon: 'public',
+        title: 'Publicar sua loja?',
+        body: 'Seu nome, cidade, descrição, foto, WhatsApp, Instagram e produtos ficarão visíveis a qualquer pessoa com o link. Sua chave PIX não é publicada, a menos que você ative “Aceitar PIX na loja”. Você pode tirar a loja do ar quando quiser.',
+        confirmLabel: 'Publicar',
+      });
+      if (!ok) { sw.selected = false; return; }
+    }
     if (!sw.selected) {
       const ok = await UI.confirm({
         icon: 'public_off',
@@ -227,6 +257,25 @@
       if (!ok) { sw.selected = true; return; }
     }
     await D.profile.save({ published: sw.selected });
+    await publishNow();
+  });
+
+  // Aceitar PIX na loja: consentimento específico para publicar a chave
+  $('pix-switch').addEventListener('change', async (e) => {
+    const sw = e.target;
+    if (sw.selected) {
+      const sensitive = ['cpf', 'cnpj', 'phone', 'email'].includes(profile.keyType);
+      const ok = await UI.confirm({
+        icon: 'pix',
+        title: 'Mostrar sua chave PIX na loja?',
+        body: sensitive
+          ? `Sua chave (${KEY_TYPES[profile.keyType]?.label}) ficará visível a qualquer visitante da loja e pode ser copiada por qualquer pessoa. Para mais privacidade, use uma chave aleatória.`
+          : 'Sua chave PIX ficará visível a qualquer visitante da loja, com o botão “Pagar com PIX”.',
+        confirmLabel: 'Mostrar',
+      });
+      if (!ok) { sw.selected = false; return; }
+    }
+    await D.profile.save({ showPix: sw.selected });
     await publishNow();
   });
 

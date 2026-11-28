@@ -53,7 +53,7 @@
             <span class="list-item__leading list-item__leading--primary list-item__leading--avatar">${esc(initials(k.name))}</span>
             <span class="list-item__content">
               <span class="list-item__headline">${esc(k.name)}</span>
-              <span class="list-item__supporting">${esc(k.bank)} · ${esc(KEY_TYPES[k.keyType]?.label || k.keyType)}</span>
+              <span class="list-item__supporting">${[k.bank, KEY_TYPES[k.keyType]?.label || k.keyType].filter(Boolean).map(esc).join(' · ')}</span>
               ${compact ? '' : `<span class="list-item__supporting mono">${esc(k.key)}</span>`}
             </span>
             <span class="list-item__trailing">
