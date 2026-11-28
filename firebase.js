@@ -43,6 +43,18 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
+// App Check (reCAPTCHA v3): só o site oficial consegue falar com o Firebase.
+// Fica DESLIGADO enquanto a chave estiver vazia. Para ligar, siga docs/FIREBASE.md
+// (a chave do site do reCAPTCHA é pública, pode ficar aqui no código).
+const APP_CHECK_SITE_KEY = '';
+if (APP_CHECK_SITE_KEY) {
+  // Em localhost, gera um token de depuração (aparece no console do navegador)
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  const { initializeAppCheck, ReCaptchaV3Provider } =
+    await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js');
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
 const db = getFirestore(app);
 const auth = getAuth(app);
 
