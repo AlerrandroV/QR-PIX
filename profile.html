@@ -62,6 +62,14 @@
             </span>
             <md-switch id="pub-switch" aria-label="Publicar loja"></md-switch>
           </label>
+          <label class="list-item list-item--action list-item--two-line">
+            <span class="list-item__leading"><span class="icon">pix</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline">Aceitar PIX na loja</span>
+              <span class="list-item__supporting list-item__supporting--wrap">Mostra sua chave PIX aos visitantes, com o botão “Pagar com PIX”</span>
+            </span>
+            <md-switch id="pix-switch" aria-label="Aceitar PIX na loja"></md-switch>
+          </label>
           <div class="list-item list-item--two-line" id="sync-row">
             <span class="list-item__leading list-item__leading--plain"><span class="icon" id="sync-icon">cloud_done</span></span>
             <span class="list-item__content">
@@ -127,18 +135,26 @@
             <span class="list-item__leading"><span class="icon" id="acc-action-icon">login</span></span>
             <span class="list-item__content"><span class="list-item__headline" id="acc-action-label">Entrar com Google</span></span>
           </button>
+          <button class="list-item list-item--action list-item--two-line" type="button" id="acc-delete">
+            <span class="list-item__leading"><span class="icon">delete_forever</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline">Excluir minha conta</span>
+              <span class="list-item__supporting">Remove loja, produtos e login dos servidores</span>
+            </span>
+          </button>
         </div>
+        <p class="section__hint">Ao entrar com o Google, ele informa seu e-mail e nome ao QR PIX só para identificar sua conta. <a href="privacidade.html">Política de privacidade</a>.</p>
       </section>
 
     </div>
   </main>
 
-  <footer class="app-footer">
+  <div class="app-footer">
     <md-filled-button id="btn-main" href="create-profile.html">
       <md-icon slot="icon" id="btn-main-icon">add</md-icon>
       <span id="btn-main-label">Criar perfil</span>
     </md-filled-button>
-  </footer>
+  </div>
 
   <nav class="app-nav" data-current="profile"></nav>
 

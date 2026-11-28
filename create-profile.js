@@ -74,7 +74,6 @@
     });
     if (!profile.name) return fail(fName, 'Informe o nome do titular ou da loja');
     if (!profile.city) return fail(fCity, 'Informe a cidade');
-    if (!profile.bank) return fail(fBank, 'Informe a instituição financeira');
     if (!profile.keyType) return fail(null, 'Escolha o tipo da chave PIX');
     if (!keyForm.isValid()) { keyForm.showErrors(); return fail(null, 'Confira a chave PIX'); }
     return true;
@@ -95,11 +94,12 @@
   function fillReview() {
     $('review-name').textContent = profile.name;
     $('review-username').textContent = profile.username ? '@' + profile.username : 'Sem nome de usuário';
-    $('review-place').textContent = `${profile.bank} · ${profile.city}`;
+    $('review-place').textContent = [profile.bank, profile.city].filter(Boolean).join(' · ');
     $('review-key-type').textContent = KEY_TYPES[profile.keyType]?.label || '';
     $('review-key').textContent = profile.pixKey;
     $('review-avatar').innerHTML = UI.imgTag(profile.avatarDataUrl) || '<span class="icon">storefront</span>';
     $('publish-row').hidden = !profile.username;
+    $('pix-row').hidden = !profile.username;
     $('review-link').textContent = profile.username ? D.storeUrl(profile.username).replace(/^https?:\/\//, '') : '';
   }
 
@@ -109,7 +109,11 @@
     $('btn-next-label').textContent = 'Salvando…';
 
     const publish = !!profile.username && $('chk-publish').selected;
-    await D.profile.save({ ...profile, published: publish });
+    const showPix = publish && $('chk-pix').selected;   // a chave PIX só sai com consentimento específico
+    await D.profile.save({
+      ...profile, published: publish, showPix,
+      termsVersion: '2026-11-28', termsAcceptedAt: Date.now(),   // registro do aceite (fica só no aparelho)
+    });
     // A chave do perfil também fica disponível em "Cobrar"
     keys.add({ name: profile.name, bank: profile.bank, keyType: profile.keyType, key: profile.pixKey, city: profile.city });
 

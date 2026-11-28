@@ -280,41 +280,91 @@
     return res === true;
   }
 
+  // ── Região "live" para leitores de tela ─────────────────────────
+  let liveEl = null;
+  function announce(text) {
+    if (!liveEl) {
+      liveEl = document.createElement('div');
+      liveEl.className = 'sr-only';
+      liveEl.setAttribute('role', 'status');
+      liveEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(liveEl);
+    }
+    liveEl.textContent = '';
+    setTimeout(() => { liveEl.textContent = text; }, 30);
+  }
+
   // ── Sugestões (autocomplete) ────────────────────────────────────
   // field: md-outlined-text-field dentro de um .field
   // getItems(value) → [{ label, value, icon }]
+  // Teclado: ↓/↑ percorrem as opções, Enter escolhe, Esc fecha. As opções são
+  // anunciadas por uma região "live" (o campo é um web component, então o padrão
+  // combobox completo não pode ser aplicado ao <input> interno).
+  let suggestSeq = 0;
   function attachSuggestions(field, getItems, onPick) {
     const wrap = field.closest('.field') || field.parentElement;
     const list = document.createElement('ul');
+    const listId = 'suggest-' + (++suggestSeq);
     list.className = 'suggestions';
+    list.id = listId;
     list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Sugestões');
     list.hidden = true;
     wrap.appendChild(list);
 
+    let items = [];
+    let active = -1;
+
+    function setActive(i) {
+      active = i;
+      list.querySelectorAll('li').forEach((li, idx) => {
+        const on = idx === i;
+        li.classList.toggle('is-active', on);
+        li.setAttribute('aria-selected', String(on));
+        if (on) li.scrollIntoView({ block: 'nearest' });
+      });
+      if (i >= 0 && items[i]) announce(`${items[i].label}, opção ${i + 1} de ${items.length}`);
+    }
+
+    function close() {
+      list.hidden = true;
+      active = -1;
+    }
+
+    function pick(i) {
+      const it = items[i];
+      if (!it) return;
+      close();
+      onPick(it);
+    }
+
     function render() {
-      const items = getItems(field.value || '') || [];
-      if (!items.length) { list.hidden = true; return; }
+      items = getItems(field.value || '') || [];
+      active = -1;
+      if (!items.length) { close(); return; }
       list.innerHTML = items.map((it, i) =>
-        `<li class="list-item list-item--action" role="option" tabindex="-1" data-i="${i}">
+        `<li class="list-item list-item--action" role="option" id="${listId}-${i}" aria-selected="false" data-i="${i}">
            <span class="icon list-item__leading list-item__leading--plain" aria-hidden="true">${escapeHtml(it.icon || 'search')}</span>
            <span class="list-item__content"><span class="list-item__headline">${escapeHtml(it.label)}</span></span>
          </li>`).join('');
       list.hidden = false;
+      announce(`${items.length} ${items.length === 1 ? 'sugestão' : 'sugestões'}. Use as setas para cima e para baixo e Enter para escolher.`);
       list.querySelectorAll('li').forEach((li) => {
-        li.addEventListener('mousedown', (e) => {
-          e.preventDefault();
-          const it = items[+li.dataset.i];
-          list.hidden = true;
-          onPick(it);
-        });
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); pick(+li.dataset.i); });
       });
     }
 
     field.addEventListener('input', render);
     field.addEventListener('focus', () => { if (field.value) render(); });
-    field.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
-    field.addEventListener('keydown', (e) => { if (e.key === 'Escape') list.hidden = true; });
-    return { close: () => { list.hidden = true; }, render };
+    field.addEventListener('blur', () => setTimeout(close, 150));
+    field.addEventListener('keydown', (e) => {
+      if (list.hidden || !items.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive((active + 1) % items.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active <= 0 ? items.length - 1 : active - 1); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); e.stopPropagation(); pick(active); }
+      else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    });
+    return { close, render };
   }
 
   // ── Instalação PWA ──────────────────────────────────────────────
@@ -377,8 +427,35 @@
     });
   }
 
+  // ── Acessibilidade: ícones de ligadura e "pular para o conteúdo" ──
+  // <span class="icon">chevron_right</span> seria lido em voz alta pelo leitor de tela.
+  function hideIcons(root) {
+    if (root.matches && root.matches('.icon:not([aria-hidden])')) root.setAttribute('aria-hidden', 'true');
+    root.querySelectorAll && root.querySelectorAll('.icon:not([aria-hidden])').forEach((e) => e.setAttribute('aria-hidden', 'true'));
+  }
+  function watchIcons() {
+    hideIcons(document);
+    new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) hideIcons(n); })))
+      .observe(document.body, { childList: true, subtree: true });
+  }
+
+  function addSkipLink() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    if (!main.id) main.id = 'conteudo';
+    main.setAttribute('tabindex', '-1');
+    const a = document.createElement('a');
+    a.className = 'skip-link';
+    a.href = '#' + main.id;
+    a.textContent = 'Pular para o conteúdo';
+    a.addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+
   // ── Boot ────────────────────────────────────────────────────────
   onReady(() => {
+    addSkipLink();
+    watchIcons();
     syncThemeColor();
     renderNav();
     bindBackButtons();
@@ -393,7 +470,7 @@
     SETTINGS_KEY, loadSettings, saveSettings, updateSettings,
     applyTheme, applyEyeCare, applyAppearance,
     snackbar, hideSnackbar, dialog, confirm,
-    attachSuggestions, setBeforeBack, goBack, escapeHtml, onReady, safeImageUrl, imgTag,
+    attachSuggestions, setBeforeBack, goBack, escapeHtml, onReady, safeImageUrl, imgTag, announce,
   };
   // Compatibilidade com código antigo
   window.PixKeyUI = window.QrUI;

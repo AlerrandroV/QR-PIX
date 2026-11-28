@@ -111,6 +111,22 @@
     });
   }
 
+  // ── Apagar dados do aparelho ──────────────────────────────────
+  function bindWipe() {
+    $('item-wipe').addEventListener('click', async () => {
+      const ok = await UI.confirm({
+        icon: 'delete_sweep',
+        title: 'Apagar dados deste aparelho?',
+        body: 'Remove suas chaves PIX, o perfil, o catálogo e as preferências guardados aqui. Se quiser manter uma cópia, exporte um backup antes. A loja publicada e a conta não são afetadas: para removê-las, use Perfil → Excluir minha conta.',
+        confirmLabel: 'Apagar tudo',
+        danger: true,
+      });
+      if (!ok) return;
+      await window.QrData.wipeLocal();
+      location.replace('index.html');
+    });
+  }
+
   // ── Doação ────────────────────────────────────────────────────
   function bindDonate() {
     $('item-donate').addEventListener('click', () => {
@@ -171,5 +187,6 @@
   bindRadios('eyecare', 'eyecare');
   bindBackup();
   bindDonate();
+  bindWipe();
   bindUpdate();
 })();

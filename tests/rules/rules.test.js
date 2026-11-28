@@ -52,10 +52,20 @@ test('dono publica loja com 20 produtos (lotes de 8)', async () => {
   await assertSucceeds(publish(as('maria'), 'maria', 'doces.maria', Array.from({ length: 20 }, (_, i) => 'p' + i)));
 });
 
-test('qualquer um lê a loja, sem login', async () => {
+test('qualquer um lê UMA loja pelo @ e seus produtos, sem login', async () => {
   await publish(as('maria'), 'maria', 'doces.maria', ['p1']);
   await assertSucceeds(anon().doc('stores/doces.maria').get());
   await assertSucceeds(anon().collection('stores/doces.maria/products').get());
+});
+
+test('ninguém lista as lojas de terceiros (sem coleta em massa de WhatsApp e PIX)', async () => {
+  await publish(as('maria'), 'maria', 'doces.maria', ['p1']);
+  await publish(as('joao'), 'joao', 'bolos.joao');
+  await assertFails(anon().collection('stores').get());
+  await assertFails(as('joao').collection('stores').get());
+  await assertFails(as('joao').collection('stores').where('city', '==', 'Recife').get());
+  await assertFails(as('joao').collection('stores').where('ownerUid', '==', 'maria').get());
+  await assertSucceeds(as('joao').collection('stores').where('ownerUid', '==', 'joao').get());
 });
 
 test('sem login não escreve nada', async () => {
@@ -198,9 +208,11 @@ test('consulta "minha loja" (ownerUid == uid) é permitida', async () => {
   if (snap.size !== 1) throw new Error('não achou a própria loja');
 });
 
-test('coleção legada profiles é somente leitura', async () => {
-  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('profiles/antigo').set({ name: 'x' }));
-  await assertSucceeds(anon().doc('profiles/antigo').get());
+test('coleção legada profiles (v1.0) está fechada: sem leitura, sem listagem, sem escrita', async () => {
+  await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc('profiles/antigo').set({ name: 'x', pixKey: '123' }));
+  await assertFails(anon().doc('profiles/antigo').get());
+  await assertFails(anon().collection('profiles').get());
+  await assertFails(as('maria').doc('profiles/antigo').get());
   await assertFails(as('maria').doc('profiles/antigo').set({ name: 'y' }));
   await assertFails(as('maria').doc('profiles/novo').set({ name: 'y' }));
 });
