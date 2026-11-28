@@ -11,6 +11,8 @@
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
   <script src="data.js"></script>
+  <script src="payments-config.js"></script>
+  <script src="payments.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono&display=swap" />
@@ -112,6 +114,37 @@
             </span>
           </div>
         </div>
+      </section>
+
+      <section class="section" id="sec-pay" hidden aria-labelledby="h-pay">
+        <div class="section__header"><h2 class="section__title" id="h-pay">Pagamentos online</h2><span class="badge">Novo</span></div>
+        <div class="card card--list">
+          <div class="list-item list-item--two-line">
+            <span class="list-item__leading"><span class="icon">account_balance_wallet</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline">Mercado Pago</span>
+              <span class="list-item__supporting list-item__supporting--wrap" id="pay-mp-text"></span>
+            </span>
+          </div>
+          <button class="list-item list-item--action" type="button" id="pay-mp-action">
+            <span class="list-item__leading"><span class="icon" id="pay-mp-icon">link</span></span>
+            <span class="list-item__content"><span class="list-item__headline" id="pay-mp-label">Conectar Mercado Pago</span></span>
+          </button>
+          <label class="list-item list-item--action list-item--two-line" id="pay-online-row" hidden>
+            <span class="list-item__leading"><span class="icon">shopping_bag</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline list-item__headline--wrap">Aceitar pagamento online na loja</span>
+              <span class="list-item__supporting list-item__supporting--wrap" id="pay-online-hint">O cliente paga por PIX e você vê o pedido confirmado</span>
+            </span>
+            <md-switch id="pay-switch" aria-label="Aceitar pagamento online na loja"></md-switch>
+          </label>
+          <a class="list-item list-item--action" id="pay-orders" href="orders.html" hidden>
+            <span class="list-item__leading"><span class="icon">receipt_long</span></span>
+            <span class="list-item__content"><span class="list-item__headline">Pedidos</span></span>
+            <span class="list-item__trailing"><span class="icon">chevron_right</span></span>
+          </a>
+        </div>
+        <p class="section__hint">O dinheiro cai direto na sua conta do Mercado Pago: o QR PIX não recebe nem guarda dinheiro. Sua conta precisa ter uma chave PIX cadastrada. O cliente informa o e-mail para pagar; ele fica guardado por 180 dias e só você vê. <a href="privacidade.html">Política de privacidade</a>.</p>
       </section>
 
       <section class="section" id="sec-account" hidden aria-labelledby="h-account">

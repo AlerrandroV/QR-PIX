@@ -57,6 +57,8 @@
   const whats = D.whatsappLink(p.whatsapp);
   const insta = D.instagramLink(p.instagram);
   const canPix = !!(p.pixKey && p.keyType);
+  // Pagamento online (Mercado Pago, confirmado por webhook): só se o vendedor ativou e o servidor está configurado
+  const canOnline = p.acceptsOnline === true && !!p.username && window.Payments.enabled();
 
   // ── Cabeçalho da loja ─────────────────────────────────────────
   document.title = `${p.name} — QR PIX`;
@@ -150,6 +152,7 @@
       </div>
       <div slot="actions">
         <md-text-button data-act="close">Fechar</md-text-button>
+        ${canOnline && x.priceCents && !off && x.id ? '<md-filled-tonal-button data-act="online">Pagar online</md-filled-tonal-button>' : ''}
         ${canPix && x.priceCents && !off ? '<md-text-button data-act="pix">Pagar com PIX</md-text-button>' : ''}
         ${whats ? `<md-filled-button data-act="order">${off ? 'Perguntar' : 'Pedir'}</md-filled-button>`
           : insta ? '<md-filled-button data-act="insta">Instagram</md-filled-button>' : ''}
@@ -161,6 +164,7 @@
       if (act === 'order') window.open(D.whatsappLink(p.whatsapp, orderText(x)), '_blank', 'noopener');
       if (act === 'insta') window.open(insta, '_blank', 'noopener');
       if (act === 'pix') location.href = payLink(x.priceCents);
+      if (act === 'online') location.href = 'checkout.html?u=' + encodeURIComponent(p.username) + '&p=' + encodeURIComponent(x.id);
       dlg.close();
     }));
     dlg.show();

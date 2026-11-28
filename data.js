@@ -64,6 +64,7 @@
   const EMPTY_PROFILE = {
     name: '', city: '', bank: '', keyType: '', pixKey: '',
     username: '', avatarDataUrl: '', bio: '', whatsapp: '', instagram: '',
+    acceptsOnline: false,      // loja aceita pagamento online (Mercado Pago); só vale se o vendedor conectou a conta
     showPix: false,            // mostrar a chave PIX na loja pública (consentimento específico; padrão: não)
     termsVersion: '',          // versão dos Termos aceita (fica só no aparelho)
     termsAcceptedAt: null,
@@ -91,6 +92,7 @@
       username, whatsapp: txt(p.whatsapp, 30), instagram: txt(p.instagram, 40),
       avatarDataUrl: window.QrUI.safeImageUrl(p.avatarDataUrl),
       showPix: p.showPix === true,
+      acceptsOnline: p.acceptsOnline === true,
       termsVersion: txt(p.termsVersion, 20),
       termsAcceptedAt: Number.isFinite(Number(p.termsAcceptedAt)) && p.termsAcceptedAt ? Number(p.termsAcceptedAt) : null,
     };
@@ -190,6 +192,7 @@
       // Minimização: a chave PIX (muitas vezes CPF ou telefone) só vai à vitrine com
       // o consentimento específico do vendedor. O banco nunca é publicado.
       keyType: p.showPix ? p.keyType : '', pixKey: p.showPix ? p.pixKey : '',
+      acceptsOnline: p.acceptsOnline === true,
     };
   }
   function publicProduct(x) {
@@ -307,6 +310,8 @@
       await (await remote()).signOutAccount();
       emit('account', {});
     },
+    // Token do login, para chamar o servidor de pagamentos
+    async idToken() { return (await remote()).getIdToken(); },
     // Exclui a conta na nuvem: remove loja, produtos, registro de dono e o login.
     // Os dados guardados NESTE aparelho continuam (use wipeLocal para apagá-los).
     async deleteAccount() {

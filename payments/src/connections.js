@@ -1,0 +1,74 @@
+// Conexão do vendedor com o Mercado Pago (OAuth) e uso seguro do token.
+import { first, run } from './db.js';
+import { signState, verifyState, encryptSecret, decryptSecret } from './crypto.js';
+import { authorizationUrl, exchangeCode, refreshAccessToken } from './mercadopago.js';
+import { HttpError, randomId } from './util.js';
+
+const PROVIDER = 'mercadopago';
+const aad = (uid) => `${uid}:${PROVIDER}`;
+export const callbackUrl = (env) => `${env.WORKER_ORIGIN}/v1/connections/mercadopago/callback`;
+
+export async function startConnection(ctx, uid) {
+  const { env, now } = ctx;
+  const nonce = randomId(16);
+  const exp = now() + 10 * 60_000;
+  await run(env.DB, 'INSERT INTO oauth_states (nonce, uid, expires_at) VALUES (?, ?, ?)', nonce, uid, exp);
+  const state = await signState(env.STATE_SECRET, { uid, nonce, exp });
+  return { url: authorizationUrl({ clientId: env.MP_CLIENT_ID, redirectUri: callbackUrl(env), state }) };
+}
+
+// Chamado pelo redirecionamento do Mercado Pago (sem login: quem autentica é o `state` assinado)
+export async function completeConnection(ctx, { code, state }) {
+  const { env, now, fetch } = ctx;
+  const st = await verifyState(env.STATE_SECRET, state, now());
+  if (!st || !code) throw new HttpError(400, 'invalid_state');
+  // uso único: só a primeira chamada consegue marcar o nonce
+  const used = await run(env.DB, 'UPDATE oauth_states SET used_at = ? WHERE nonce = ? AND uid = ? AND used_at IS NULL AND expires_at > ?', now(), st.nonce, st.uid, now());
+  if (used !== 1) throw new HttpError(400, 'state_already_used');
+
+  const tok = await exchangeCode({ fetch, clientId: env.MP_CLIENT_ID, clientSecret: env.MP_CLIENT_SECRET, code, redirectUri: callbackUrl(env) });
+  await saveTokens(ctx, st.uid, tok);
+  return { uid: st.uid };
+}
+
+async function saveTokens(ctx, uid, tok) {
+  const { env, now } = ctx;
+  const t = now();
+  const accessEnc = await encryptSecret(env.ENCRYPTION_KEY, tok.accessToken, aad(uid));
+  const refreshEnc = tok.refreshToken ? await encryptSecret(env.ENCRYPTION_KEY, tok.refreshToken, aad(uid)) : null;
+  const expiresAt = tok.expiresInSec ? t + tok.expiresInSec * 1000 : null;
+  await run(env.DB,
+    `INSERT INTO seller_connections (uid, provider, provider_user_id, access_token_enc, refresh_token_enc, expires_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (uid, provider) DO UPDATE SET provider_user_id = excluded.provider_user_id, access_token_enc = excluded.access_token_enc,
+       refresh_token_enc = excluded.refresh_token_enc, expires_at = excluded.expires_at, updated_at = excluded.updated_at`,
+    uid, PROVIDER, tok.userId || '', accessEnc, refreshEnc, expiresAt, t, t);
+}
+
+// Devolve um access token válido, renovando quando está perto de vencer.
+export async function getAccessToken(ctx, uid) {
+  const { env, now, fetch } = ctx;
+  const row = await first(env.DB, 'SELECT * FROM seller_connections WHERE uid = ? AND provider = ?', uid, PROVIDER);
+  if (!row) throw new HttpError(409, 'seller_not_connected');
+  if (row.expires_at && row.expires_at - 5 * 60_000 < now()) {
+    if (!row.refresh_token_enc) throw new HttpError(409, 'seller_reconnect_required');
+    try {
+      const refresh = await decryptSecret(env.ENCRYPTION_KEY, row.refresh_token_enc, aad(uid));
+      const tok = await refreshAccessToken({ fetch, clientId: env.MP_CLIENT_ID, clientSecret: env.MP_CLIENT_SECRET, refreshToken: refresh });
+      await saveTokens(ctx, uid, tok);
+      return tok.accessToken;
+    } catch (e) {
+      throw new HttpError(409, 'seller_reconnect_required');
+    }
+  }
+  return decryptSecret(env.ENCRYPTION_KEY, row.access_token_enc, aad(uid));
+}
+
+export async function getConnectionStatus(ctx, uid) {
+  const row = await first(ctx.env.DB, 'SELECT provider_user_id, created_at, expires_at FROM seller_connections WHERE uid = ? AND provider = ?', uid, PROVIDER);
+  return { mercadopago: row ? { connected: true, connectedAt: row.created_at, expiresAt: row.expires_at } : { connected: false } };
+}
+
+export async function disconnect(ctx, uid) {
+  await run(ctx.env.DB, 'DELETE FROM seller_connections WHERE uid = ? AND provider = ?', uid, PROVIDER);
+}

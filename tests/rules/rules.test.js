@@ -197,6 +197,19 @@ test('imagens: só data URL de imagem; URL externa, javascript: e svg são recus
   await assertSucceeds(prod('data:image/webp;base64,AAAA'));
 });
 
+test('acceptsOnline: só booleano', async () => {
+  const db = as('maria');
+  const put = (acceptsOnline) => {
+    const b = db.batch();
+    b.set(db.doc('owners/maria'), { username: 'loja.um' });
+    b.set(db.doc('stores/loja.um'), storeDoc('maria', 'loja.um', { acceptsOnline }));
+    return b.commit();
+  };
+  await assertFails(put('sim'));
+  await assertFails(put(1));
+  await assertSucceeds(put(true));
+});
+
 test('dono não consegue passar a loja para outro uid', async () => {
   await publish(as('maria'), 'maria', 'loja.um');
   await assertFails(as('maria').doc('stores/loja.um').update({ ownerUid: 'joao', updatedAt: ts() }));

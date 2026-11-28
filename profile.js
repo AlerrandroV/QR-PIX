@@ -161,6 +161,11 @@
     });
     if (!ok) return;
     UI.snackbar('Excluindo…', { duration: 0 });
+    // Pagamentos online: apaga primeiro o que o servidor de pagamentos guarda (pedidos, e-mails de clientes e a autorização)
+    if (window.Payments.enabled()) {
+      try { await window.Payments.deleteMyData(); }
+      catch { return UI.snackbar('Não foi possível apagar os dados de pagamentos agora. Nada foi excluído; tente de novo.', { duration: 7000 }); }
+    }
     const res = await D.account.deleteAccount();
     if (res.ok) UI.snackbar('Conta excluída');
     else if (res.cancelled) UI.snackbar('Exclusão cancelada. Sua loja foi removida, mas o login ainda existe.', { duration: 7000 });
@@ -172,6 +177,83 @@
     if (cloudStore) { await restoreFromCloud(cloudStore); await render(); }
   });
 
+  // ── Pagamentos online (Mercado Pago) ──────────────────────────
+  const Pay = window.Payments;
+  let payConnected = false;
+
+  async function renderPayments() {
+    const sec = $('sec-pay');
+    if (!Pay.enabled() || !profile?.name) { sec.hidden = true; return; }
+    sec.hidden = false;
+    let loaded = true;
+    try { payConnected = !!(await Pay.connections()).mercadopago?.connected; }
+    catch { loaded = false; payConnected = false; }
+
+    $('pay-mp-text').textContent = !loaded
+      ? 'Não foi possível verificar agora. Toque para tentar de novo.'
+      : payConnected
+        ? 'Conta conectada. Os pagamentos caem direto na sua conta.'
+        : 'Receba PIX com confirmação automática. Conecte sua conta para começar.';
+    $('pay-mp-icon').textContent = !loaded ? 'refresh' : payConnected ? 'link_off' : 'link';
+    $('pay-mp-label').textContent = !loaded ? 'Tentar de novo' : payConnected ? 'Desconectar Mercado Pago' : 'Conectar Mercado Pago';
+    $('pay-online-row').hidden = !payConnected;
+    $('pay-orders').hidden = !payConnected;
+    $('pay-switch').selected = payConnected && !!profile.acceptsOnline;
+    $('pay-switch').disabled = !profile.published;
+    $('pay-online-hint').textContent = profile.published
+      ? 'O cliente paga por PIX e você vê o pedido confirmado'
+      : 'Publique a loja primeiro, em “Loja pública”';
+  }
+
+  $('pay-mp-action').addEventListener('click', async () => {
+    if (payConnected) {
+      const ok = await UI.confirm({
+        icon: 'link_off',
+        title: 'Desconectar o Mercado Pago?',
+        body: 'Sua loja deixa de aceitar pagamento online e apagamos do servidor a autorização guardada. Os pedidos já feitos continuam na lista.',
+        confirmLabel: 'Desconectar',
+        danger: true,
+      });
+      if (!ok) return;
+      try { await Pay.disconnectMercadoPago(); } catch { return UI.snackbar('Não foi possível desconectar agora. Tente de novo.'); }
+      await D.profile.save({ acceptsOnline: false });
+      UI.snackbar('Mercado Pago desconectado');
+      await publishNow();
+      return;
+    }
+    try {
+      UI.snackbar('Abrindo o Mercado Pago…', { duration: 0 });
+      const { url } = await Pay.startMercadoPago();
+      location.href = url;
+    } catch (e) {
+      UI.snackbar(Pay.message(e));
+      renderPayments();
+    }
+  });
+
+  $('pay-switch').addEventListener('change', async (e) => {
+    const sw = e.target;
+    if (sw.selected) {
+      const ok = await UI.confirm({
+        icon: 'shopping_bag',
+        title: 'Aceitar pagamento online?',
+        body: 'Seus clientes poderão pagar por PIX direto na loja, e o dinheiro cai na sua conta do Mercado Pago. Você continua responsável pela entrega, trocas e devoluções.',
+        confirmLabel: 'Aceitar',
+      });
+      if (!ok) { sw.selected = false; return; }
+    }
+    await D.profile.save({ acceptsOnline: sw.selected });
+    await publishNow();
+  });
+
+  // Volta do Mercado Pago: o servidor redireciona para ?payments=connected|error
+  (function handleReturn() {
+    const q = new URLSearchParams(location.search).get('payments');
+    if (!q) return;
+    history.replaceState(null, '', location.pathname);
+    UI.snackbar(q === 'connected' ? 'Mercado Pago conectado!' : 'Não foi possível conectar o Mercado Pago. Tente de novo.', { duration: 6000 });
+  })();
+
   async function render(syncState) {
     profile = await D.profile.get();
     const has = !!profile?.name;
@@ -181,6 +263,7 @@
     $('btn-main-label').textContent = has ? 'Editar perfil' : 'Criar perfil';
     $('btn-main-icon').textContent = has ? 'edit' : 'add';
     renderAccount();
+    renderPayments();
     if (!has) return;
 
     const p = profile;

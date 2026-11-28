@@ -1,3 +1,6 @@
 node_modules/
 *-debug.log
 .firebase/
+payments/.wrangler-dist/
+payments/.wrangler/
+payments/.dev.vars

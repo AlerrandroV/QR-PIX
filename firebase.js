@@ -205,6 +205,13 @@ export async function fetchStore(username) {
   return { profile, products: products.map(({ ownerUid: _o, order, ...p }) => p) };
 }
 
+// ID token do login (o servidor de pagamentos o valida; nunca confia no cliente)
+export async function getIdToken() {
+  const uid = await ensureOwner();
+  if (!uid) throw new Error('sem login');
+  return auth.currentUser.getIdToken();
+}
+
 // Exclui a conta: apaga a(s) loja(s) do dono e depois o usuário do Firebase Authentication.
 // Retorna { ok } ou { ok:false, partial, cancelled, error }.
 export async function deleteAccount() {

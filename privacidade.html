@@ -27,7 +27,7 @@
 
   <main class="app-main">
     <div class="page">
-      <p class="section__hint">Versão 2026-11-28 · atualizada em 28 de novembro de 2026</p>
+      <p class="section__hint">Versão 2026-11-28.2 · atualizada em 28 de novembro de 2026</p>
       <section class="section" aria-labelledby="s1">
         <div class="section__header"><h2 class="section__title" id="s1">01 · Quem é o responsável</h2></div>
         <div class="card"><div class="prose">
@@ -54,7 +54,8 @@
             <li><strong>Loja pública (somente se você publicar):</strong> nome, cidade, descrição, foto, WhatsApp, Instagram, nome de usuário (@) e produtos (nome, descrição, preço, foto, disponibilidade). A <strong>chave PIX só é publicada se você ativar “Aceitar PIX na loja”</strong>.</li>
             <li><strong>Dados técnicos:</strong> ao abrir o app, o Google (Firebase, fontes e ícones) e o provedor da biblioteca de interface recebem seu endereço IP e dados do navegador, como em qualquer acesso à internet.</li>
             <li><strong>Aceite dos Termos:</strong> versão e data, guardados no aparelho.</li>
-            <li><strong>Não coletamos dados dos seus clientes.</strong> Pedidos por WhatsApp ou Instagram acontecem fora do app.</li>
+            <li><strong>Pagamento online (somente se a loja ativar):</strong> a loja autoriza o QR PIX a gerar cobranças na conta dela no Mercado Pago. Essa autorização fica guardada, criptografada, no nosso servidor de pagamentos e pode ser desconectada a qualquer momento. Para o <strong>cliente</strong> que paga, tratamos o e-mail informado, o produto, o valor e a situação do pedido. A loja vê esses dados; o e-mail e o código PIX são apagados do nosso servidor em até 180 dias.</li>
+            <li><strong>Fora disso, não coletamos dados dos clientes das lojas.</strong> Pedidos por WhatsApp ou Instagram acontecem fora do app e não passam por nós.</li>
           </ul>
         </div></div>
       </section>
@@ -66,6 +67,7 @@
             <li>Criar a conta, vincular o Google e permitir editar ou recuperar a loja: <strong>execução do serviço</strong> (art. 7º, V).</li>
             <li>Publicar a loja e o catálogo: <strong>consentimento</strong> (art. 7º, I), dado ao ligar “Publicar loja”. Você revoga ao desligar.</li>
             <li>Mostrar a chave PIX na loja: <strong>consentimento específico</strong> (art. 7º, I), dado ao ligar “Aceitar PIX na loja”.</li>
+            <li>Gerar a cobrança PIX, confirmar o pagamento e mostrar o pedido à loja (pagamento online): <strong>execução do serviço e de procedimentos ligados à compra</strong> (art. 7º, V).</li>
             <li>Segurança, prevenção de fraude e abuso, e defesa em processos: <strong>legítimo interesse</strong> e <strong>exercício regular de direitos</strong> (art. 7º, IX e VI).</li>
           </ul>
         </div></div>
@@ -75,6 +77,8 @@
         <div class="card"><div class="prose">
           <ul>
             <li><strong>Google LLC (Firebase Authentication e Firestore):</strong> guarda a conta e a loja publicada, como operador.</li>
+            <li><strong>Mercado Pago (pagamento online):</strong> processa o pagamento e recebe o e-mail do cliente; segue a política e os termos próprios dele.</li>
+            <li><strong>Cloudflare (pagamento online):</strong> hospeda o nosso servidor de pagamentos, como operador.</li>
             <li><strong>Google Fonts e jsDelivr:</strong> entregam fontes, ícones e a biblioteca de interface; recebem seu IP ao carregar o app.</li>
             <li><strong>Quem visita sua loja:</strong> vê os dados que você publicou.</li>
             <li><strong>WhatsApp (Meta) e Instagram:</strong> só quando você ou um cliente toca nos botões; passam a valer as políticas deles.</li>
@@ -86,7 +90,7 @@
       <section class="section" aria-labelledby="s6">
         <div class="section__header"><h2 class="section__title" id="s6">06 · Transferência internacional</h2></div>
         <div class="card"><div class="prose">
-          <p>Os servidores do Google podem estar fora do Brasil. A transferência se apoia nas garantias contratuais oferecidas pelo Google aos clientes dos seus serviços (LGPD, art. 33).</p>
+          <p>Os servidores do Google, da Cloudflare e do Mercado Pago podem estar fora do Brasil. A transferência se apoia nas garantias contratuais oferecidas por esses provedores aos seus clientes (LGPD, art. 33).</p>
         </div></div>
       </section>
       <section class="section" aria-labelledby="s7">
@@ -101,7 +105,8 @@
           <ul>
             <li><strong>No seu aparelho:</strong> até você apagar (Ajustes → Apagar dados deste aparelho).</li>
             <li><strong>Na nuvem:</strong> enquanto a loja estiver publicada ou a conta existir. Ao tirar a loja do ar, removemos a loja e os produtos. Ao excluir a conta, removemos também o login.</li>
-            <li>Registros técnicos mantidos pelo Google seguem a política do próprio Google.</li>
+            <li><strong>Pedidos de pagamento online:</strong> o e-mail do cliente e o código PIX são apagados em até 180 dias. Produto, valor e situação do pedido ficam enquanto a conta da loja existir e são apagados com ela.</li>
+            <li>Registros técnicos mantidos pelo Google, pela Cloudflare e pelo Mercado Pago seguem as políticas deles.</li>
             <li>Lojas e contas sem uso por mais de 12 meses poderão ser removidas.</li>
           </ul>
         </div></div>
@@ -109,7 +114,7 @@
       <section class="section" aria-labelledby="s9">
         <div class="section__header"><h2 class="section__title" id="s9">09 · Seus direitos</h2></div>
         <div class="card"><div class="prose">
-          <p>Você pode pedir (LGPD, art. 18): confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre com quem compartilhamos, e a revogação do consentimento. Também pode se opor a um tratamento.</p>          <p><strong>Pelo app:</strong> Perfil → Editar perfil (corrigir), Ajustes → Exportar dados (portabilidade), Perfil → desligar “Publicar loja” (revogar consentimento) e Perfil → Conta → Excluir minha conta (eliminar).</p>          <p><strong>Por e-mail:</strong> <a href="mailto:v.alerrandro.t@gmail.com">v.alerrandro.t@gmail.com</a>. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD): gov.br/anpd.</p>
+          <p>Você pode pedir (LGPD, art. 18): confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre com quem compartilhamos, e a revogação do consentimento. Também pode se opor a um tratamento.</p>          <p><strong>Pelo app:</strong> Perfil → Editar perfil (corrigir), Ajustes → Exportar dados (portabilidade), Perfil → desligar “Publicar loja” (revogar consentimento) e Perfil → Conta → Excluir minha conta (eliminar a loja, os pedidos, a autorização do Mercado Pago e o login).</p>          <p><strong>Se você é cliente de uma loja:</strong> o pedido é da loja, e o QR PIX trata o e-mail do pedido em nome dela. Para pedir acesso ou exclusão, escreva para <a href="mailto:v.alerrandro.t@gmail.com">v.alerrandro.t@gmail.com</a> informando o número do pedido.</p>          <p><strong>Por e-mail:</strong> <a href="mailto:v.alerrandro.t@gmail.com">v.alerrandro.t@gmail.com</a>. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD): gov.br/anpd.</p>
         </div></div>
       </section>
       <section class="section" aria-labelledby="s10">
