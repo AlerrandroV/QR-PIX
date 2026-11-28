@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f9ff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Aparência da loja — QR PIX</title>
+  <script src="ui.js"></script>
+  <script src="pix-utils.js"></script>
+  <script src="store-theme.js"></script>
+  <script src="data.js"></script>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="material.js"></script>
+</head>
+<body>
+
+  <header class="app-bar">
+    <md-icon-button data-nav="back" data-fallback="profile.html" aria-label="Voltar">
+      <md-icon>arrow_back</md-icon>
+    </md-icon-button>
+    <h1 class="app-bar__title">Aparência da loja</h1>
+    <div class="app-bar__actions">
+      <md-icon-button id="btn-reset" aria-label="Restaurar aparência padrão">
+        <md-icon>restart_alt</md-icon>
+      </md-icon-button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page">
+
+      <section class="section" aria-labelledby="h-preview">
+        <div class="section__header">
+          <h2 class="section__title" id="h-preview">Prévia</h2>
+          <md-text-button href="store.html?preview=1" id="btn-full">Ver loja inteira</md-text-button>
+        </div>
+        <!-- A prévia repete o conteúdo da loja: escondida do leitor de tela, que recebe o resumo abaixo -->
+        <div class="store-preview" id="preview" aria-hidden="true"></div>
+        <p class="section__hint" id="summary" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="section" aria-labelledby="h-colors">
+        <div class="section__header"><h2 class="section__title" id="h-colors">Cores</h2></div>
+        <div class="card">
+          <div class="choice-grid" id="opt-palette" role="radiogroup" aria-labelledby="h-colors"></div>
+          <label class="list-item" id="custom-row" hidden style="padding-inline:0">
+            <span class="list-item__content">
+              <span class="list-item__headline">Escolha sua cor</span>
+              <span class="list-item__supporting list-item__supporting--wrap">Ajustamos o tom automaticamente para o texto ficar sempre legível.</span>
+            </span>
+            <span class="swatch"><input type="color" id="custom-color" value="#2e7d32" aria-label="Cor da loja" /></span>
+          </label>
+        </div>
+        <p class="section__hint">Os clientes veem a loja no modo claro ou escuro, conforme o aparelho deles. Quem usa “proteção ocular” continua com as cores quentes dele.</p>
+      </section>
+
+      <section class="section" aria-labelledby="h-font">
+        <div class="section__header"><h2 class="section__title" id="h-font">Fonte</h2></div>
+        <div class="card">
+          <div class="choice-grid choice-grid--wide" id="opt-font" role="radiogroup" aria-labelledby="h-font"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-catalog">
+        <div class="section__header"><h2 class="section__title" id="h-catalog">Catálogo</h2></div>
+        <div class="card">
+          <div class="choice-grid" id="opt-catalog" role="radiogroup" aria-labelledby="h-catalog"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-header">
+        <div class="section__header"><h2 class="section__title" id="h-header">Cabeçalho</h2></div>
+        <div class="card">
+          <div class="choice-grid" id="opt-header" role="radiogroup" aria-labelledby="h-header"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="app-footer">
+    <md-filled-button id="btn-save" disabled>
+      <md-icon slot="icon">check</md-icon>
+      Salvar aparência
+    </md-filled-button>
+  </div>
+
+  <script src="store-theme-editor.js"></script>
+</body>
+</html>

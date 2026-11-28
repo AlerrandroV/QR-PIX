@@ -210,6 +210,29 @@ test('acceptsOnline: só booleano', async () => {
   await assertSucceeds(put(true));
 });
 
+test('aparência (theme): só opções conhecidas, cor #rrggbb, sem campos extras', async () => {
+  const db = as('maria');
+  const put = (theme) => {
+    const b = db.batch();
+    b.set(db.doc('owners/maria'), { username: 'loja.um' });
+    b.set(db.doc('stores/loja.um'), storeDoc('maria', 'loja.um', { theme }));
+    return b.commit();
+  };
+  const ok = { palette: 'verde', font: 'elegante', catalog: 'lista', header: 'capa' };
+  await assertSucceeds(put(ok));
+  await assertSucceeds(put({ ...ok, palette: 'custom', color: '#336699' }));
+  await assertSucceeds(put(null));
+  await assertFails(put({ ...ok, palette: 'neon' }));
+  await assertFails(put({ ...ok, font: 'Comic Sans' }));
+  await assertFails(put({ ...ok, catalog: 'carrossel' }));
+  await assertFails(put({ ...ok, palette: 'custom' }));                                  // sem cor
+  await assertFails(put({ ...ok, palette: 'custom', color: 'red;}body{display:none' }));  // injeção de CSS
+  await assertFails(put({ ...ok, palette: 'custom', color: '#FFF' }));
+  await assertFails(put({ ...ok, css: 'body{}' }));                                       // campo extra
+  await assertFails(put('verde'));
+  await assertFails(put({ palette: 'verde' }));                                           // incompleto
+});
+
 test('dono não consegue passar a loja para outro uid', async () => {
   await publish(as('maria'), 'maria', 'loja.um');
   await assertFails(as('maria').doc('stores/loja.um').update({ ownerUid: 'joao', updatedAt: ts() }));

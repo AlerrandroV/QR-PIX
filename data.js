@@ -64,6 +64,7 @@
   const EMPTY_PROFILE = {
     name: '', city: '', bank: '', keyType: '', pixKey: '',
     username: '', avatarDataUrl: '', bio: '', whatsapp: '', instagram: '',
+    theme: null,               // aparência da loja (store-theme.js); null = padrão
     acceptsOnline: false,      // loja aceita pagamento online (Mercado Pago); só vale se o vendedor conectou a conta
     showPix: false,            // mostrar a chave PIX na loja pública (consentimento específico; padrão: não)
     termsVersion: '',          // versão dos Termos aceita (fica só no aparelho)
@@ -93,6 +94,8 @@
       avatarDataUrl: window.QrUI.safeImageUrl(p.avatarDataUrl),
       showPix: p.showPix === true,
       acceptsOnline: p.acceptsOnline === true,
+      // aparência: só valores conhecidos (sem o módulo carregado, volta ao padrão por segurança)
+      theme: window.StoreTheme ? window.StoreTheme.sanitize(p.theme) : null,
       termsVersion: txt(p.termsVersion, 20),
       termsAcceptedAt: Number.isFinite(Number(p.termsAcceptedAt)) && p.termsAcceptedAt ? Number(p.termsAcceptedAt) : null,
     };
@@ -193,6 +196,8 @@
       // o consentimento específico do vendedor. O banco nunca é publicado.
       keyType: p.showPix ? p.keyType : '', pixKey: p.showPix ? p.pixKey : '',
       acceptsOnline: p.acceptsOnline === true,
+      // só envia quando há personalização: lojas no padrão continuam funcionando com regras antigas
+      ...(p.theme ? { theme: p.theme } : {}),
     };
   }
   function publicProduct(x) {

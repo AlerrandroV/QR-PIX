@@ -18,6 +18,12 @@ export function randomId(bytes = 16) {
   return hex(crypto.getRandomValues(new Uint8Array(bytes)));
 }
 
+// URL pública do Worker, normalizada: tolera falta de "https://" e barra no final
+export function workerOrigin(env) {
+  const o = String(env.WORKER_ORIGIN || '').trim().replace(/\/+$/, '');
+  return /^https?:\/\//i.test(o) ? o : `https://${o}`;
+}
+
 export class HttpError extends Error {
   constructor(status, code, message) {
     super(message || code);

@@ -275,6 +275,17 @@ test('excluir conta: apaga conexão, pedidos e e-mails do vendedor, sem tocar no
   assert.equal(w.db.raw.prepare("SELECT COUNT(*) n FROM seller_connections WHERE uid = 'vend2'").get().n, 1);
 });
 
+test('WORKER_ORIGIN sem "https://" ou com barra final é corrigido nas URLs enviadas ao Mercado Pago', async () => {
+  for (const origin of ['pay.test', 'https://pay.test/', '  https://pay.test//  ']) {
+    const w = await makeWorld({ env: { WORKER_ORIGIN: origin } });
+    const start = await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'vend1') }));
+    assert.equal(new URL((await body(start)).url).searchParams.get('redirect_uri'), 'https://pay.test/v1/connections/mercadopago/callback');
+    await connect(w);
+    await checkout(w);
+    assert.equal(w.mp.calls.find((c) => c.path === '/v1/payments').body.notification_url, 'https://pay.test/v1/webhooks/mercadopago');
+  }
+});
+
 test('CORS: só o site do app pode chamar pelo navegador; preflight responde 204', async () => {
   const w = await makeWorld();
   const ok = await call(w, req('/health', { headers: { Origin: 'https://qrpix.site' } }));

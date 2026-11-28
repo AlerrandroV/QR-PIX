@@ -7,7 +7,7 @@ compatibility_date = "2025-01-01"
 FIREBASE_PROJECT_ID = "alerrandrov-qr-pix"
 APP_ORIGIN = "https://qrpix.site"
 # URL pública DESTE Worker (usada no redirect do OAuth e na notificação do Mercado Pago)
-WORKER_ORIGIN = "qrpix-payments.v-alerrandro-t.workers.dev"
+WORKER_ORIGIN = "https://qrpix-payments.v-alerrandro-t.workers.dev"
 ORDER_TTL_MINUTES = "30"
 MIN_AMOUNT_CENTS = "100"
 # ALLOW_LOCALHOST = "1"   # só em desenvolvimento
