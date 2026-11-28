@@ -1,0 +1,25 @@
+# QR PIX Pagamentos (Cloudflare Worker). Guia completo: docs/PAGAMENTOS.md
+name = "qrpix-payments"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "alerrandrov-qr-pix"
+APP_ORIGIN = "https://qrpix.site"
+# URL pública DESTE Worker (usada no redirect do OAuth e na notificação do Mercado Pago)
+WORKER_ORIGIN = "https://pagamentos.qrpix.site"
+ORDER_TTL_MINUTES = "30"
+MIN_AMOUNT_CENTS = "100"
+# ALLOW_LOCALHOST = "1"   # só em desenvolvimento
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qrpix-payments"
+database_id = "COLE-AQUI-O-ID-DO-BANCO"   # npx wrangler d1 create qrpix-payments
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 5 * * *"]   # rotina diária: expira pedidos e apaga dados pessoais antigos
+
+# Segredos (NUNCA no arquivo): npx wrangler secret put <NOME>
+#   MP_CLIENT_ID, MP_CLIENT_SECRET, MP_WEBHOOK_SECRET, ENCRYPTION_KEY, STATE_SECRET

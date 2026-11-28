@@ -112,7 +112,7 @@
     const showPix = publish && $('chk-pix').selected;   // a chave PIX só sai com consentimento específico
     await D.profile.save({
       ...profile, published: publish, showPix,
-      termsVersion: '2026-11-28', termsAcceptedAt: Date.now(),   // registro do aceite (fica só no aparelho)
+      termsVersion: '2026-11-28.2', termsAcceptedAt: Date.now(),   // registro do aceite (fica só no aparelho)
     });
     // A chave do perfil também fica disponível em "Cobrar"
     keys.add({ name: profile.name, bank: profile.bank, keyType: profile.keyType, key: profile.pixKey, city: profile.city });

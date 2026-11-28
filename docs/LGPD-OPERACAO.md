@@ -16,6 +16,9 @@ O CPF do controlador **não** é publicado no site nem no repositório; fica com
 | Loja: nome, cidade, bio, foto, WhatsApp, Instagram, @, produtos | Firestore `stores/…` | **Consentimento** (publicar) | Enquanto publicada |
 | Chave PIX na loja | Firestore `stores/…` | **Consentimento específico** (“Aceitar PIX na loja”) | Enquanto ativada |
 | Registro de dono do @ | Firestore `owners/{uid}` | Execução do serviço / segurança | Enquanto a loja existir |
+| Autorização (token) do Mercado Pago do vendedor | Servidor de pagamentos (D1), criptografada | Execução do serviço | Até desconectar ou excluir a conta |
+| E-mail do cliente que paga online e código PIX | Servidor de pagamentos (`orders`) | Execução do serviço (compra) | 180 dias (rotina diária) |
+| Produto, valor e situação do pedido | Servidor de pagamentos (`orders`) | Execução do serviço | Enquanto a conta do vendedor existir |
 | IP e registros técnicos | Google (Firebase, Fonts) e jsDelivr | Legítimo interesse (segurança) | Política de cada provedor |
 
 Operadores: Google LLC (Firebase). Confirme no console do Google Cloud que os *Data Processing and Security Terms* estão aceitos e **registre aqui a região do banco** (Firestore → Configurações): `____________`.
@@ -27,7 +30,8 @@ Operadores: Google LLC (Firebase). Confirme no console do Google Cloud que os *D
 3. **Executar:**
    - *Acesso / portabilidade:* Firebase console → Firestore → `stores/{@}` (e `products`) e Authentication → Users; exporte em JSON e envie ao e-mail da conta.
    - *Correção:* o titular corrige em Perfil → Editar perfil.
-   - *Eliminação:* o titular usa Perfil → Conta → **Excluir minha conta**. Se não conseguir: Firestore → apagar `stores/{@}` (com a subcoleção `products`) e `owners/{uid}`; Authentication → Users → excluir o usuário.
+   - *Cliente de uma loja (e-mail do pedido):* localize pelo número do pedido (8 primeiros caracteres do id) e apague o e-mail: `npx wrangler d1 execute qrpix-payments --remote --command "UPDATE orders SET payer_email = NULL WHERE id LIKE '<prefixo>%'"` (dentro de `payments/`).
+   - *Eliminação:* o titular usa Perfil → Conta → **Excluir minha conta** (apaga também pedidos e a autorização do Mercado Pago). Se não conseguir: Firestore → apagar `stores/{@}` (com a subcoleção `products`) e `owners/{uid}`; Authentication → Users → excluir o usuário.
    - *Revogar consentimento:* Perfil → desligar “Publicar loja” ou “Aceitar PIX na loja”.
 4. **Responder** por e-mail dentro do prazo.
 5. Se negar o pedido, explique o motivo (por exemplo, não foi possível confirmar a titularidade).
