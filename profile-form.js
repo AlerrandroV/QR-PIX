@@ -83,7 +83,7 @@
       if (!file) return;
       if (file.size > 8 * 1024 * 1024) return UI.snackbar('A imagem deve ter no máximo 8 MB');
       try {
-        dataUrl = await window.PixUtils.imageToSquareDataUrl(file, size);
+        dataUrl = await window.PixUtils.imageToSquareDataUrl(file, size, 'image/jpeg', 110000);   // limite das regras: 120 mil
         render();
         onChange && onChange(dataUrl);
       } catch {

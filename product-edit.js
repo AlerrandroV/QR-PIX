@@ -31,7 +31,7 @@
     if (!file) return;
     try {
       // 600×600 JPEG (~40–80 KB): leve para o aparelho e para publicar
-      image = await imageToSquareDataUrl(file, 600);
+      image = await imageToSquareDataUrl(file, 600, 'image/jpeg', 240000);   // limite das regras: 250 mil caracteres
       renderPhoto();
     } catch {
       UI.snackbar('Não foi possível ler esta imagem');

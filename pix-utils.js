@@ -267,7 +267,9 @@
   }
 
   // Redimensiona/recorta imagem para data URL quadrada
-  function imageToSquareDataUrl(file, size = 256, mime = 'image/jpeg') {
+  // maxChars: limite do data URL (as regras do Firestore recusam fotos maiores).
+  // Recomprime com qualidade menor e, se preciso, reduz o tamanho até caber.
+  function imageToSquareDataUrl(file, size = 256, mime = 'image/jpeg', maxChars = Infinity) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = reject;
@@ -277,9 +279,20 @@
         img.onload = () => {
           const s = Math.min(img.width, img.height);
           const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = size;
-          canvas.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
-          resolve(canvas.toDataURL(mime, 0.88));
+          let px = size;
+          for (let attempt = 0; attempt < 12; attempt++) {
+            canvas.width = canvas.height = px;
+            const g = canvas.getContext('2d');
+            g.fillStyle = '#ffffff';            // PNG com transparência não vira fundo preto no JPEG
+            g.fillRect(0, 0, px, px);
+            g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, px, px);
+            for (const q of [0.88, 0.8, 0.72, 0.64, 0.56]) {
+              const url = canvas.toDataURL(mime, q);
+              if (url.length <= maxChars) return resolve(url);
+            }
+            px = Math.round(px * 0.85);          // ainda grande: diminui a imagem e tenta de novo
+          }
+          reject(new Error('imagem grande demais'));
         };
         img.src = ev.target.result;
       };
