@@ -15,7 +15,7 @@ MIN_AMOUNT_CENTS = "100"
 [[d1_databases]]
 binding = "DB"
 database_name = "qrpix-payments"
-database_id = "COLE-AQUI-O-ID-DO-BANCO"   # npx wrangler d1 create qrpix-payments
+database_id = "d5fd93cb-4a87-4bdd-ad02-5e76d1c932a9"   # npx wrangler d1 create qrpix-payments
 migrations_dir = "migrations"
 
 [triggers]
