@@ -73,6 +73,38 @@
 
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+  // ── Higienização: backup e nuvem são dados NÃO confiáveis ───────
+  const txt = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const USERNAME_OK = /^[a-z0-9_.]{3,20}$/;
+  const KEYTYPES_OK = ['', 'cpf', 'cnpj', 'phone', 'email', 'random'];
+
+  function cleanProfile(p) {
+    const u = String(p.username || '').toLowerCase();
+    const username = USERNAME_OK.test(u) ? u : '';
+    return {
+      ...EMPTY_PROFILE,
+      name: txt(p.name, 60), city: txt(p.city, 60), bio: txt(p.bio, 200), bank: txt(p.bank, 80),
+      keyType: KEYTYPES_OK.includes(p.keyType) ? p.keyType : '', pixKey: txt(p.pixKey, 80),
+      username, whatsapp: txt(p.whatsapp, 30), instagram: txt(p.instagram, 40),
+      avatarDataUrl: window.QrUI.safeImageUrl(p.avatarDataUrl),
+    };
+  }
+
+  function cleanProduct(x) {
+    if (!x || typeof x !== 'object' || !txt(x.name, 60)) return null;
+    const cents = Math.trunc(Number(x.priceCents));
+    const now = Date.now();
+    return {
+      id: /^[a-z0-9]{1,40}$/i.test(x.id) ? x.id : newId(),
+      name: txt(x.name, 60), description: txt(x.description, 500),
+      priceCents: Number.isFinite(cents) ? Math.min(Math.max(cents, 0), 1000000000) : 0,
+      imageDataUrl: window.QrUI.safeImageUrl(x.imageDataUrl),
+      available: x.available !== false,
+      createdAt: Number(x.createdAt) || now, updatedAt: Number(x.updatedAt) || now,
+    };
+  }
+  const cleanProducts = (list) => (Array.isArray(list) ? list.slice(0, 200).map(cleanProduct).filter(Boolean) : []);
+
   // Migração: perfil antigo salvo em localStorage (v1.1.0)
   async function migrate() {
     if (await kvGet('profile')) return;
@@ -275,14 +307,12 @@
     // Traz a loja da conta para este aparelho (substitui os dados locais)
     async restore(cloud) {
       const now = Date.now();
-      const list = (cloud.products || []).map((x) => ({
-        available: true, priceCents: 0, ...x, createdAt: x.createdAt || now, updatedAt: x.updatedAt || now,
-      }));
-      await kvSet('products', list);
+      const clean = cleanProfile(cloud.profile || {});
+      await kvSet('products', cleanProducts(cloud.products));
       await kvSet('profile', {
-        ...EMPTY_PROFILE, ...cloud.profile,
-        published: true,
-        publishedUsername: cloud.profile.username,
+        ...clean,
+        published: !!clean.username,
+        publishedUsername: clean.username,
         dirty: false, lastSyncAt: now, updatedAt: now,
       });
       emit('change', { what: 'all' });
@@ -290,9 +320,11 @@
   };
 
   // Restauração de backup (substitui os dados locais)
+  // Um backup NUNCA publica nada sozinho: a loja volta como "não publicada" e o
+  // vendedor decide em Perfil. Assim um arquivo alheio não vai ao ar na sua conta.
   async function importAll({ profile: p, products: list }) {
-    if (p) await kvSet('profile', { ...EMPTY_PROFILE, ...p, dirty: true });
-    if (list) await kvSet('products', list);
+    if (p && typeof p === 'object') await kvSet('profile', { ...cleanProfile(p), published: false, publishedUsername: '', dirty: true });
+    if (Array.isArray(list)) await kvSet('products', cleanProducts(list));
     emit('change', { what: 'all' });
     autoSync();
   }

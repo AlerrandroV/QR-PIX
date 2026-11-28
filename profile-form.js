@@ -74,7 +74,7 @@
   function imagePicker({ trigger, preview, input, size = 256, onChange, placeholderIcon = 'add_a_photo' }) {
     let dataUrl = '';
     const render = () => {
-      preview.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="" />` : `<span class="icon">${placeholderIcon}</span>`;
+      preview.innerHTML = UI.imgTag(dataUrl) || `<span class="icon">${placeholderIcon}</span>`;
     };
     [].concat(trigger).forEach((el) => el.addEventListener('click', () => input.click()));
     input.addEventListener('change', async () => {
@@ -92,7 +92,7 @@
     });
     return {
       get: () => dataUrl,
-      set(v) { dataUrl = v || ''; render(); },
+      set(v) { dataUrl = UI.safeImageUrl(v); render(); },
     };
   }
 

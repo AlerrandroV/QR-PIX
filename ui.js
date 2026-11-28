@@ -94,6 +94,17 @@
     ));
   }
 
+  // Imagens só entram como data URL de imagem (nunca URL externa, nunca javascript:).
+  // Backup, nuvem e lojas de terceiros são dados NÃO confiáveis.
+  const IMG_RE = /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+  function safeImageUrl(url) {
+    return typeof url === 'string' && url.length <= 400000 && IMG_RE.test(url) ? url : '';
+  }
+  function imgTag(url, attrs = '') {
+    const u = safeImageUrl(url);
+    return u ? `<img src="${escapeHtml(u)}" alt=""${attrs ? ' ' + attrs : ''} />` : '';
+  }
+
   function onReady(fn) {
     document.readyState === 'loading'
       ? document.addEventListener('DOMContentLoaded', fn, { once: true })
@@ -382,7 +393,7 @@
     SETTINGS_KEY, loadSettings, saveSettings, updateSettings,
     applyTheme, applyEyeCare, applyAppearance,
     snackbar, hideSnackbar, dialog, confirm,
-    attachSuggestions, setBeforeBack, goBack, escapeHtml, onReady,
+    attachSuggestions, setBeforeBack, goBack, escapeHtml, onReady, safeImageUrl, imgTag,
   };
   // Compatibilidade com código antigo
   window.PixKeyUI = window.QrUI;

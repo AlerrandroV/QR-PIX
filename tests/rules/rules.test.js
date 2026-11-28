@@ -168,6 +168,25 @@ test('produto: preço, tamanho e campos validados', async () => {
   await assertFails(set({ id: 'outro' }));
 });
 
+test('imagens: só data URL de imagem; URL externa, javascript: e svg são recusados', async () => {
+  const db = as('maria');
+  const putStore = (avatarDataUrl) => {
+    const b = db.batch();
+    b.set(db.doc('owners/maria'), { username: 'loja.um' });
+    b.set(db.doc('stores/loja.um'), storeDoc('maria', 'loja.um', { avatarDataUrl }));
+    return b.commit();
+  };
+  await assertFails(putStore('https://rastreador.exemplo/pixel.gif'));
+  await assertFails(putStore('javascript:alert(1)'));
+  await assertFails(putStore('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='));
+  await assertFails(putStore('data:text/html;base64,PHNjcmlwdD4='));
+  await assertSucceeds(putStore('data:image/jpeg;base64,' + 'A'.repeat(100000))); // tamanho realista
+  const prod = (imageDataUrl) => db.doc('stores/loja.um/products/p1').set(productDoc('maria', 'p1', { imageDataUrl }));
+  await assertFails(prod('https://rastreador.exemplo/pixel.gif'));
+  await assertFails(prod('//rastreador.exemplo/x.png'));
+  await assertSucceeds(prod('data:image/webp;base64,AAAA'));
+});
+
 test('dono não consegue passar a loja para outro uid', async () => {
   await publish(as('maria'), 'maria', 'loja.um');
   await assertFails(as('maria').doc('stores/loja.um').update({ ownerUid: 'joao', updatedAt: ts() }));

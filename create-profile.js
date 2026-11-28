@@ -98,9 +98,7 @@
     $('review-place').textContent = `${profile.bank} · ${profile.city}`;
     $('review-key-type').textContent = KEY_TYPES[profile.keyType]?.label || '';
     $('review-key').textContent = profile.pixKey;
-    $('review-avatar').innerHTML = profile.avatarDataUrl
-      ? `<img src="${profile.avatarDataUrl}" alt="" />`
-      : '<span class="icon">storefront</span>';
+    $('review-avatar').innerHTML = UI.imgTag(profile.avatarDataUrl) || '<span class="icon">storefront</span>';
     $('publish-row').hidden = !profile.username;
     $('review-link').textContent = profile.username ? D.storeUrl(profile.username).replace(/^https?:\/\//, '') : '';
   }

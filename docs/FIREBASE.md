@@ -24,11 +24,51 @@ No [console do Firebase](https://console.firebase.google.com) do projeto:
    npx firebase-tools deploy --only firestore:rules
    ```
    O projeto padrão está em `.firebaserc`.
-5. **Recomendado: restringir a chave de API por domínio.** Google Cloud Console → APIs e serviços → Credenciais → a chave do navegador → "Restrições de aplicativos" → Referenciadores HTTP: `https://qrpix.site/*`. Isso impede que outros sites usem sua cota.
-6. **Recomendado: orçamento com alerta** (Google Cloud → Faturamento → Orçamentos), para saber cedo se alguém estiver abusando das leituras.
-7. **Recomendado: App Check** (reCAPTCHA v3/Enterprise), que recusa chamadas que não vêm do site oficial. Ainda **não está ligado no código**: exige criar a chave do reCAPTCHA no console.
+5. **Restringir a chave de API ao seu domínio** (seção abaixo).
+6. **Orçamento com alerta** (seção abaixo).
+7. **App Check** (seção abaixo).
 
 > Sem o passo 4, as regras do projeto continuam sendo as antigas. Se estiverem no "modo de teste" do Firebase, qualquer pessoa poderá apagar ou sobrescrever dados. Publique as regras **antes** de divulgar o link das lojas.
+
+## Medidas de precaução (recomendadas)
+
+Dependem da sua conta do Google Cloud; o app não consegue fazê-las sozinho. Faça nesta ordem e teste o login e a publicação depois de cada uma.
+
+### A. Restringir a chave de API ao seu domínio
+Impede que outros sites usem a chave do projeto e gastem a sua cota.
+
+Pelo console: [Google Cloud](https://console.cloud.google.com) → **APIs e serviços → Credenciais** → a chave "Browser key" criada pelo Firebase → **Restrições de aplicativos → Referenciadores HTTP** e adicione:
+```
+https://qrpix.site/*
+https://www.qrpix.site/*
+https://alerrandrov-qr-pix.firebaseapp.com/*
+http://localhost:*/*
+```
+O `firebaseapp.com` precisa estar na lista: é dele que vem a janela de login do Google. Sem ele, o login quebra. Não mexa na lista de APIs permitidas da chave.
+
+Pela linha de comando (depois de `gcloud auth login`):
+```
+gcloud services api-keys list --project=alerrandrov-qr-pix
+gcloud services api-keys update ID_DA_CHAVE --project=alerrandrov-qr-pix \
+  --allowed-referrers="https://qrpix.site/*,https://www.qrpix.site/*,https://alerrandrov-qr-pix.firebaseapp.com/*,http://localhost:*/*"
+```
+Confira as flags com `gcloud services api-keys update --help`, porque podem mudar.
+
+### B. Orçamento com alerta
+- **Plano Spark (gratuito):** não existe cobrança. Quando a cota acaba, o serviço para até o dia seguinte. Aqui o risco é a loja sair do ar, não ter prejuízo.
+- **Plano Blaze (pago):** crie um orçamento, por exemplo de R$ 50 por mês, com alertas em 50%, 90% e 100%. Console: Google Cloud → **Faturamento → Orçamentos e alertas → Criar orçamento**. O orçamento **só alerta, não bloqueia** os gastos.
+
+### C. App Check (reCAPTCHA v3)
+Faz o Firebase recusar chamadas que não vêm do site oficial.
+
+1. Em [google.com/recaptcha/admin](https://www.google.com/recaptcha/admin), crie uma chave **reCAPTCHA v3** com os domínios `qrpix.site` e `www.qrpix.site`. Copie a **chave do site** (a pública).
+2. Firebase console → **App Check → Apps** → seu app web → **reCAPTCHA** → cole a **chave secreta** (a privada) e salve. A chave secreta fica só no console, nunca no código.
+3. Em `firebase.js`, preencha `APP_CHECK_SITE_KEY` com a chave do site e publique o app.
+4. **Em localhost:** abra o app com o console do navegador aberto, copie o "debug token" que aparece e cadastre-o em App Check → Apps → Gerenciar tokens de depuração.
+5. Espere alguns dias e veja em App Check → **Solicitações** se quase todas aparecem como "verificadas".
+6. Só então clique em **Aplicar** (enforce) para **Firestore** e **Authentication**. Se aplicar antes, quem ainda estiver com uma versão antiga do app em cache fica sem conseguir publicar.
+
+Enquanto a chave estiver vazia, o App Check fica desligado e o app funciona como hoje.
 
 ## Modelo de dados
 
@@ -49,7 +89,7 @@ profiles/{id}                      legado da v1.0 (somente leitura)
 
 ## O que as regras **não** garantem
 
-- **Várias contas anônimas.** Um atacante pode criar muitas contas anônimas, e cada uma pode reservar um @. O custo disso sobe com o App Check e com um limite por IP (fora do Firestore).
+- **Várias contas anônimas.** Um atacante pode criar muitas contas anônimas, e cada uma pode reservar um @. O App Check (seção C) encarece esse ataque. Um limite por IP exigiria algo fora do Firestore.
 - **Volume de leitura.** As lojas são públicas; alguém pode lê-las em massa. Mitigação: orçamento com alerta e restrição da chave.
 - **Conteúdo ilegal ou ofensivo.** Precisa de denúncia e moderação (a fazer).
 - **Quantidade de produtos por loja.** As regras não conseguem contar documentos.

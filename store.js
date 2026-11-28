@@ -13,7 +13,9 @@
 
   const qp = new URLSearchParams(location.search);
   const preview = qp.has('preview');
-  const username = (qp.get('u') || '').trim();
+  // Só aceita um @ válido: o resto nem chega ao servidor
+  const rawUser = (qp.get('u') || '').trim().toLowerCase();
+  const username = /^[a-z0-9_.]{3,20}$/.test(rawUser) ? rawUser : '';
 
   function showState(icon, title, text, action) {
     $('state').hidden = false;
@@ -67,7 +69,7 @@
   $('preview-title').hidden = !preview;
   $('btn-share').hidden = preview && !p.published;
 
-  $('s-avatar').innerHTML = p.avatarDataUrl ? `<img src="${esc(p.avatarDataUrl)}" alt="" />` : '<span class="icon">storefront</span>';
+  $('s-avatar').innerHTML = UI.imgTag(p.avatarDataUrl) || '<span class="icon">storefront</span>';
   $('s-name').textContent = p.name;
   $('s-username').textContent = p.username ? '@' + p.username : '';
   $('s-bio').hidden = !p.bio;
@@ -84,7 +86,7 @@
   $('btn-contact').hidden = !(whats || insta);
   $('btn-contact-label').textContent = whats ? 'Chamar no WhatsApp' : 'Abrir Instagram';
   $('btn-contact-icon').textContent = whats ? 'chat' : 'photo_camera';
-  $('btn-contact').addEventListener('click', () => window.open(whats || insta, '_blank'));
+  $('btn-contact').addEventListener('click', () => window.open(whats || insta, '_blank', 'noopener'));
   $('btn-pix').hidden = !canPix;
   if (!(whats || insta)) $('btn-pix').classList.remove('app-footer__secondary');
 
@@ -111,7 +113,7 @@
       const off = x.available === false;
       return `<button class="product-card${off ? ' is-unavailable' : ''}" type="button" data-i="${i}">
         ${off ? '<span class="badge">Esgotado</span>' : ''}
-        <span class="product-card__media">${x.imageDataUrl ? `<img src="${esc(x.imageDataUrl)}" alt="" loading="lazy" />` : '<span class="icon">image</span>'}</span>
+        <span class="product-card__media">${UI.imgTag(x.imageDataUrl, 'loading="lazy"') || '<span class="icon">image</span>'}</span>
         <span class="product-card__body">
           <span class="product-card__name">${esc(x.name)}</span>
           ${x.priceCents
@@ -138,7 +140,7 @@
     dlg.innerHTML = `
       <div slot="headline">${esc(x.name)}</div>
       <div slot="content" class="form">
-        ${x.imageDataUrl ? `<img class="dialog-media" src="${esc(x.imageDataUrl)}" alt="" />` : ''}
+        ${UI.imgTag(x.imageDataUrl, 'class="dialog-media"')}
         <p class="product-card__price">${x.priceCents ? formatCurrency(x.priceCents) : 'Preço sob consulta'}${off ? ' · <span class="badge">Esgotado</span>' : ''}</p>
         ${x.description ? `<p class="body pre-line">${esc(x.description)}</p>` : ''}
       </div>
@@ -152,8 +154,8 @@
     dlg.addEventListener('closed', () => dlg.remove());
     dlg.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
       const act = b.dataset.act;
-      if (act === 'order') window.open(D.whatsappLink(p.whatsapp, orderText(x)), '_blank');
-      if (act === 'insta') window.open(insta, '_blank');
+      if (act === 'order') window.open(D.whatsappLink(p.whatsapp, orderText(x)), '_blank', 'noopener');
+      if (act === 'insta') window.open(insta, '_blank', 'noopener');
       if (act === 'pix') location.href = payLink(x.priceCents);
       dlg.close();
     }));

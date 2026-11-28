@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f9ff" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -87,7 +88,7 @@
         list.innerHTML = items.map((p) => `
           <a class="list-item list-item--action list-item--two-line${p.available === false ? ' is-unavailable' : ''}" href="product-edit.html?id=${encodeURIComponent(p.id)}">
             <span class="list-item__leading list-item__leading--image">
-              ${p.imageDataUrl ? `<img src="${esc(p.imageDataUrl)}" alt="" />` : '<span class="icon">image</span>'}
+              ${QrUI.imgTag(p.imageDataUrl) || '<span class="icon">image</span>'}
             </span>
             <span class="list-item__content">
               <span class="list-item__headline">${esc(p.name)}</span>
