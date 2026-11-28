@@ -2,11 +2,11 @@
 import { first, run } from './db.js';
 import { signState, verifyState, encryptSecret, decryptSecret } from './crypto.js';
 import { authorizationUrl, exchangeCode, refreshAccessToken } from './mercadopago.js';
-import { HttpError, randomId } from './util.js';
+import { HttpError, randomId, workerOrigin } from './util.js';
 
 const PROVIDER = 'mercadopago';
 const aad = (uid) => `${uid}:${PROVIDER}`;
-export const callbackUrl = (env) => `${env.WORKER_ORIGIN}/v1/connections/mercadopago/callback`;
+export const callbackUrl = (env) => `${workerOrigin(env)}/v1/connections/mercadopago/callback`;
 
 export async function startConnection(ctx, uid) {
   const { env, now } = ctx;

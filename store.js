@@ -53,6 +53,8 @@
   }
 
   const { profile: p, products } = data;
+  // Aparência escolhida pelo vendedor (validada de novo aqui: o dado vem da nuvem)
+  const look = window.StoreTheme.apply(p.theme);
   const visible = products.filter((x) => preview || x.name);
   const whats = D.whatsappLink(p.whatsapp);
   const insta = D.instagramLink(p.instagram);
@@ -64,6 +66,7 @@
   document.title = `${p.name} — QR PIX`;
   $('state').hidden = true;
   $('hero').hidden = false;
+  if (look.header !== 'centralizado') $('hero').classList.add('hero--' + look.header);
   $('powered').hidden = preview;
   // Canal de denúncia: abre o e-mail do responsável já com a loja identificada
   $('report-link').setAttribute('href', 'mailto:v.alerrandro.t@gmail.com?subject=' +
@@ -109,6 +112,7 @@
   $('sec-products').hidden = false;
   $('s-count').textContent = visible.length ? `${visible.length} ${visible.length === 1 ? 'item' : 'itens'}` : '';
   const grid = $('grid');
+  if (look.catalog !== 'grade') grid.classList.add('product-grid--' + look.catalog);
   if (!visible.length) {
     grid.outerHTML = `<div class="card"><div class="empty">
       <span class="empty__icon"><span class="icon">inventory_2</span></span>

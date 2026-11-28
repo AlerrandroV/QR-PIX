@@ -42,6 +42,7 @@ SOFTWARE.
 | Material Web (`@material/web` 2.5.0) | Apache-2.0 | Copyright Google LLC — https://github.com/material-components/material-web |
 | Material Symbols Rounded (fonte de ícones) | Apache-2.0 | Copyright Google LLC — https://fonts.google.com/icons |
 | Roboto e Roboto Mono (fontes) | Apache-2.0 | Copyright The Roboto Project Authors — https://fonts.google.com/specimen/Roboto |
+| Inter, Nunito, Poppins, Playfair Display e Lora (fontes da aparência da loja) | SIL Open Font License 1.1 | Copyright dos respectivos autores (The *Nome da Fonte* Project Authors) — https://fonts.google.com — texto da licença em https://openfontlicense.org |
 | Firebase JavaScript SDK 10.12.2 | Apache-2.0 | Copyright Google LLC — https://github.com/firebase/firebase-js-sdk |
 
 O texto da licença Apache-2.0 está em https://www.apache.org/licenses/LICENSE-2.0. Se esses componentes passarem a ser copiados para este repositório, o texto da licença e os avisos de cada um devem ser incluídos aqui.

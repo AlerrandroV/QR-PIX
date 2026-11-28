@@ -48,11 +48,24 @@ service cloud.firestore {
         && !reserved(u);
     }
 
+    // Aparência da loja: mantenha estas listas iguais às de store-theme.js
+    function validTheme(t) {
+      return t is map
+        && t.keys().hasOnly(['palette', 'color', 'font', 'catalog', 'header'])
+        && t.keys().hasAll(['palette', 'font', 'catalog', 'header'])
+        && t.palette in ['padrao', 'verde', 'vermelho', 'laranja', 'rosa', 'roxo', 'cafe', 'grafite', 'custom']
+        && t.font in ['padrao', 'moderna', 'arredondada', 'geometrica', 'elegante', 'classica']
+        && t.catalog in ['grade', 'lista', 'vitrine']
+        && t.header in ['centralizado', 'capa', 'compacto']
+        && (!('color' in t) || (t.color is string && t.color.matches('^#[0-9a-f]{6}$')))
+        && (t.palette != 'custom' || 'color' in t);
+    }
+
     // ---------- Loja ----------
     function validStore(d, username) {
       return d.keys().hasOnly(['name', 'city', 'bio', 'username', 'avatarDataUrl', 'whatsapp',
                                'instagram', 'bank', 'keyType', 'pixKey', 'ownerUid',
-                               'productCount', 'acceptsOnline', 'updatedAt'])
+                               'productCount', 'acceptsOnline', 'theme', 'updatedAt'])
         && d.keys().hasAll(['name', 'username', 'ownerUid', 'updatedAt'])
         && d.username == username
         && d.ownerUid == me()
@@ -67,6 +80,7 @@ service cloud.firestore {
         && str(d.get('pixKey', ''), 80)
         && d.get('productCount', 0) is int
         && d.get('acceptsOnline', false) is bool
+        && (d.get('theme', null) == null || validTheme(d.theme))
         && d.updatedAt == request.time;
     }
 

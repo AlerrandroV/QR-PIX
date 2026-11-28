@@ -4,7 +4,28 @@ import { verifyFirebaseIdToken } from './firebase-auth.js';
 import { startConnection, completeConnection, getConnectionStatus, disconnect } from './connections.js';
 import { createCheckout, getOrderPublic, listOrders, handleMercadoPagoWebhook, housekeeping, deleteSellerData } from './orders.js';
 import { ipKey } from './ratelimit.js';
-import { HttpError, json, redact } from './util.js';
+import { HttpError, json, redact, unb64 } from './util.js';
+
+// Configuração obrigatória. Só os NOMES aparecem em /health (eles já são públicos no código).
+const BASE_CONFIG = ['STATE_SECRET', 'ENCRYPTION_KEY', 'FIREBASE_PROJECT_ID', 'APP_ORIGIN', 'WORKER_ORIGIN'];
+const MP_CONFIG = ['MP_CLIENT_ID', 'MP_CLIENT_SECRET', 'MP_WEBHOOK_SECRET'];
+
+export function missingConfig(env, names) {
+  return names.filter((n) => {
+    const v = env[n];
+    if (typeof v !== 'string' || !v.trim()) return true;
+    if (n === 'ENCRYPTION_KEY') { try { return unb64(v.trim()).length !== 32; } catch { return true; } }
+    return false;
+  });
+}
+
+function requireConfig(env, names) {
+  const missing = missingConfig(env, names);
+  if (missing.length) {
+    console.error('[config] faltando ou inválido:', missing.join(', '));
+    throw new HttpError(503, 'server_not_configured');
+  }
+}
 
 function cors(env, request) {
   const origin = request.headers.get('Origin') || '';
@@ -37,7 +58,13 @@ export async function route(request, ctx) {
   const m = request.method;
   const { env } = ctx;
 
-  if (m === 'GET' && pathname === '/health') return json({ ok: true });
+  if (m === 'GET' && pathname === '/health') {
+    const missing = missingConfig(env, [...BASE_CONFIG, ...MP_CONFIG]);
+    return json({ ok: missing.length === 0, missing });
+  }
+  // Rotas do Mercado Pago precisam também das credenciais dele; as demais, só da base.
+  const needsMp = pathname.startsWith('/v1/connections/mercadopago') || pathname === '/v1/checkout' || pathname.startsWith('/v1/webhooks/');
+  requireConfig(env, needsMp ? [...BASE_CONFIG, ...MP_CONFIG] : BASE_CONFIG);
 
   // --- vendedor (login Firebase) ---
   if (m === 'POST' && pathname === '/v1/connections/mercadopago/start') return json(await startConnection(ctx, await requireSeller(ctx, request)));

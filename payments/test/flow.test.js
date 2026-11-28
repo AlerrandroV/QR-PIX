@@ -275,6 +275,32 @@ test('excluir conta: apaga conexão, pedidos e e-mails do vendedor, sem tocar no
   assert.equal(w.db.raw.prepare("SELECT COUNT(*) n FROM seller_connections WHERE uid = 'vend2'").get().n, 1);
 });
 
+test('WORKER_ORIGIN sem "https://" ou com barra final é corrigido nas URLs enviadas ao Mercado Pago', async () => {
+  for (const origin of ['pay.test', 'https://pay.test/', '  https://pay.test//  ']) {
+    const w = await makeWorld({ env: { WORKER_ORIGIN: origin } });
+    const start = await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'vend1') }));
+    assert.equal(new URL((await body(start)).url).searchParams.get('redirect_uri'), 'https://pay.test/v1/connections/mercadopago/callback');
+    await connect(w);
+    await checkout(w);
+    assert.equal(w.mp.calls.find((c) => c.path === '/v1/payments').body.notification_url, 'https://pay.test/v1/webhooks/mercadopago');
+  }
+});
+
+test('configuração faltando: /health lista os nomes (sem valores) e as rotas respondem 503 claro', async () => {
+  const w = await makeWorld({ env: { STATE_SECRET: undefined, MP_WEBHOOK_SECRET: '', ENCRYPTION_KEY: 'curta' } });
+  const h = await body(await call(w, req('/health')));
+  assert.deepEqual(h, { ok: false, missing: ['STATE_SECRET', 'ENCRYPTION_KEY', 'MP_WEBHOOK_SECRET'] });
+  assert.ok(!JSON.stringify(h).includes('client-secret'), 'nunca mostra valores');
+  const orig = console.error; console.error = () => {};
+  const r = await call(w, req('/v1/checkout', { method: 'POST', body: {} }));
+  const r2 = await call(w, webhookRequest(w, '123'));
+  console.error = orig;
+  assert.deepEqual([r.status, (await body(r)).error], [503, 'server_not_configured']);
+  assert.equal(r2.status, 503);
+  const ok = await makeWorld();
+  assert.deepEqual(await body(await call(ok, req('/health'))), { ok: true, missing: [] });
+});
+
 test('CORS: só o site do app pode chamar pelo navegador; preflight responde 204', async () => {
   const w = await makeWorld();
   const ok = await call(w, req('/health', { headers: { Origin: 'https://qrpix.site' } }));

@@ -44,6 +44,7 @@
     const item = data && data.products.find((x) => x.id === productId);
     if (!data || !data.profile.acceptsOnline) return showError(P.message({ code: 'payments_disabled' }));
     if (!item || item.available === false) return showError(P.message({ code: 'product_unavailable' }));
+    window.StoreTheme.apply(data.profile.theme);
     $('co-store').textContent = data.profile.name;
     $('co-product').textContent = item.name;
     $('co-price').textContent = item.priceCents ? formatCurrency(item.priceCents) : 'Preço sob consulta';
@@ -143,7 +144,9 @@
   if (!P.enabled()) { showError(P.message({ code: 'payments_disabled' })); return; }
   if (/^[0-9a-f]{32}$/.test(orderId)) {
     order = { id: orderId };
-    P.order(orderId).then((o) => { order = o; o.status === 'pending' ? showPay() : (show('step-form', false), finish(o.status)); })
+    P.order(orderId).then((o) => {
+      order = o;
+      D.fetchPublicStore(o.store).then((d) => d && window.StoreTheme.apply(d.profile.theme)).catch(() => {}); o.status === 'pending' ? showPay() : (show('step-form', false), finish(o.status)); })
       .catch((e) => (e.status === 404 ? finish('gone') : showError(P.message(e))));
   } else {
     showForm();

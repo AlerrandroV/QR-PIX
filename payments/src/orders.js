@@ -4,7 +4,7 @@ import { getStoreDoc, getProductDoc } from './catalog.js';
 import { getAccessToken } from './connections.js';
 import { createPixPayment, getPayment, mapStatus, amountToCents, verifyWebhookSignature } from './mercadopago.js';
 import { enforceLimit } from './ratelimit.js';
-import { HttpError, randomId } from './util.js';
+import { HttpError, randomId, workerOrigin } from './util.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DAY = 86_400_000;
@@ -61,7 +61,7 @@ export async function createCheckout(ctx, input, ipKeyStr) {
     payment = await createPixPayment({
       fetch, accessToken, idempotencyKey: orderId, amountCents: cents,
       description: `${name} — ${store}`, payerEmail: email, externalReference: orderId,
-      notificationUrl: `${env.WORKER_ORIGIN}/v1/webhooks/mercadopago`, expiresAtMs: expiresAt,
+      notificationUrl: `${workerOrigin(env)}/v1/webhooks/mercadopago`, expiresAtMs: expiresAt,
     });
   } catch (e) {
     await run(ctx.env.DB, "UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?", now(), orderId);
