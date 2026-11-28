@@ -10,6 +10,7 @@
   const $ = (id) => document.getElementById(id);
 
   let profile = null;
+  let lastSyncCode = '';   // código do último erro de publicação (ex.: permission-denied)
 
   function timeAgo(ts) {
     if (!ts) return '';
@@ -43,7 +44,7 @@
     } else if (!p.published) {
       [title, text, ic] = ['Somente neste aparelho', 'Seus clientes ainda não veem a loja', 'smartphone'];
     } else if (state === 'error' || (p.dirty && !navigator.onLine)) {
-      [title, text, ic] = ['Não publicado', navigator.onLine ? 'Falha ao enviar. Tente de novo.' : 'Sem conexão — publicamos quando voltar', 'cloud_off'];
+      [title, text, ic] = ['Não publicado', !navigator.onLine ? 'Sem conexão — publicamos quando voltar' : lastSyncCode === 'permission-denied' ? 'O servidor recusou a publicação. Se acabou de atualizar o app, avise o responsável (regras do servidor desatualizadas).' : 'Falha ao enviar. Tente de novo.', 'cloud_off'];
       btn.hidden = !navigator.onLine;
     } else if (p.dirty) {
       [title, text, ic] = ['Alterações pendentes', 'Publique para os clientes verem', 'cloud_upload'];
@@ -375,7 +376,10 @@
     }
   });
 
-  window.addEventListener('qrdata:sync', (e) => render(e.detail.state === 'error' ? 'error' : undefined));
+  window.addEventListener('qrdata:sync', (e) => {
+    lastSyncCode = e.detail.state === 'error' ? (e.detail.error && e.detail.error.code) || '' : '';
+    render(e.detail.state === 'error' ? 'error' : undefined);
+  });
   window.addEventListener('online', () => render());
   window.addEventListener('offline', () => render());
   customElements.whenDefined('md-switch').then(() => render());

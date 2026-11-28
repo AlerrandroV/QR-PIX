@@ -195,7 +195,8 @@
       // Minimização: a chave PIX (muitas vezes CPF ou telefone) só vai à vitrine com
       // o consentimento específico do vendedor. O banco nunca é publicado.
       keyType: p.showPix ? p.keyType : '', pixKey: p.showPix ? p.pixKey : '',
-      acceptsOnline: p.acceptsOnline === true,
+      // campos novos só vão quando usados: lojas que não os usam publicam até com regras antigas
+      ...(p.acceptsOnline === true ? { acceptsOnline: true } : {}),
       // só envia quando há personalização: lojas no padrão continuam funcionando com regras antigas
       ...(p.theme ? { theme: p.theme } : {}),
     };
