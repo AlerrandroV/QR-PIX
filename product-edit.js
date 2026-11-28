@@ -13,13 +13,12 @@
   if (id && !existing) { location.replace('catalog.html'); return; }
 
   const f = { name: $('f-name'), price: $('f-price'), desc: $('f-desc'), available: $('f-available') };
-  let image = existing?.imageDataUrl || '';
+  let image = UI.safeImageUrl(existing?.imageDataUrl);
 
   // ── Foto ──────────────────────────────────────────────────────
   function renderPhoto() {
-    $('photo').innerHTML = image
-      ? `<img src="${image}" alt="" />`
-      : '<span class="icon">add_a_photo</span><span class="label">Adicionar foto</span>';
+    $('photo').innerHTML = UI.imgTag(image) ||
+      '<span class="icon">add_a_photo</span><span class="label">Adicionar foto</span>';
     $('photo-actions').hidden = !image;
   }
   const pick = () => $('photo-input').click();

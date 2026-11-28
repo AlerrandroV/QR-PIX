@@ -57,7 +57,7 @@
     const hasLogo = !!current.logoDataUrl;
     $('btn-clear-logo').hidden = !hasLogo;
     document.querySelectorAll('[data-logo-only]').forEach((el) => { el.hidden = !hasLogo; });
-    $('logo-preview').innerHTML = hasLogo ? `<img src="${current.logoDataUrl}" alt="" />` : '<span class="icon">image</span>';
+    $('logo-preview').innerHTML = UI.imgTag(current.logoDataUrl) || '<span class="icon">image</span>';
     if (!hasLogo) $('logo-name').textContent = 'Nenhuma imagem';
     else if ($('logo-name').textContent === 'Nenhuma imagem') $('logo-name').textContent = 'Logo salvo';
   }
@@ -92,6 +92,7 @@
     if (file.size > 2 * 1024 * 1024) { UI.snackbar('A imagem deve ter no máximo 2 MB'); return; }
     const reader = new FileReader();
     reader.onload = (ev) => {
+      if (!UI.safeImageUrl(ev.target.result)) { UI.snackbar('Formato de imagem não suportado'); return; }
       $('logo-name').textContent = file.name;
       // Logos maiores pedem correção de erro mais alta
       if (current.eccLevel < 2) current.eccLevel = 2;

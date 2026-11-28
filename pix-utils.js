@@ -160,6 +160,21 @@
       return item;
     },
     remove(id) { keys.save(keys.all().filter((k) => k.id !== id)); },
+    // Backup é dado não confiável: só passa o que tem formato de chave PIX válida
+    sanitize(list) {
+      if (!Array.isArray(list)) return [];
+      const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+      return list.slice(0, 500).flatMap((k) => {
+        if (!k || typeof k !== 'object') return [];
+        const cfg = KEY_TYPES[k.keyType];
+        const key = text(k.key, 80);
+        if (!cfg || !cfg.validate(key)) return [];
+        return [{
+          id: /^[a-z0-9]{1,40}$/i.test(k.id) ? k.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          name: text(k.name, 60), bank: text(k.bank, 80), keyType: k.keyType, key, city: text(k.city, 60),
+        }];
+      });
+    },
     touch(id) {
       const list = keys.all();
       const i = list.findIndex((k) => k.id === id);
@@ -167,9 +182,20 @@
     },
   };
 
+  // Valor em centavos vindo de URL/sessão: inteiro entre 0 e R$ 99.999.999,99.
+  // Negativo, texto ou absurdo viram 0 ("valor livre"), nunca um valor estranho no QR.
+  const MAX_CENTS = 9999999999;
+  function clampCents(v) {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_CENTS) : 0;
+  }
+
   // Transação em andamento (chave escolhida → valor → QR)
   const tx = {
-    get: () => readJson(sessionStorage, TX_STORAGE, {}),
+    get() {
+      const t = readJson(sessionStorage, TX_STORAGE, {});
+      return t && typeof t === 'object' ? { ...t, value: clampCents(t.value) } : {};
+    },
     set(data) { try { sessionStorage.setItem(TX_STORAGE, JSON.stringify(data)); } catch {} },
     // Lê da query string (links compartilháveis) ou da sessão
     read() {
@@ -178,7 +204,7 @@
         return {
           bank: qp.get('bank') || '', name: qp.get('name') || '',
           keyType: qp.get('keyType') || '', key: qp.get('key') || '',
-          value: parseInt(qp.get('value') || '0', 10) || 0,
+          value: clampCents(qp.get('value')),
           city: qp.get('city') || '',
           store: qp.get('store') || '',   // aberto a partir de uma loja pública
         };
@@ -197,9 +223,32 @@
     margin: 10, logoDataUrl: null, eccLevel: 0,
   };
 
+  // Só valores conhecidos: cores #rrggbb, estilos da lista, números dentro do limite
+  function sanitizeQr(o) {
+    const d = { ...QR_DEFAULTS };
+    if (!o || typeof o !== 'object') return d;
+    const color = (v, def) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : def);
+    const pick = (v, list, def) => (list.includes(v) ? v : def);
+    const num = (v, min, max, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : def; };
+    d.dotsType = pick(o.dotsType, ['square', 'rounded', 'dots', 'classy', 'classy-rounded', 'extra-rounded'], d.dotsType);
+    d.cornerSqType = pick(o.cornerSqType, ['', 'square', 'dot', 'extra-rounded'], '');
+    d.cornerDotType = pick(o.cornerDotType, ['', 'square', 'dot'], '');
+    d.dotsColor = color(o.dotsColor, d.dotsColor);
+    d.cornerSqColor = color(o.cornerSqColor, d.cornerSqColor);
+    d.cornerDotColor = color(o.cornerDotColor, d.cornerDotColor);
+    d.bgColor = color(o.bgColor, d.bgColor);
+    d.logoSize = num(o.logoSize, 0.1, 0.5, d.logoSize);
+    d.logoMargin = num(o.logoMargin, 0, 20, d.logoMargin);
+    d.margin = num(o.margin, 0, 40, d.margin);
+    d.eccLevel = Math.round(num(o.eccLevel, 0, 3, 0));
+    d.logoDataUrl = window.QrUI.safeImageUrl(o.logoDataUrl) || null;
+    return d;
+  }
+
   const qrSettings = {
-    load: () => ({ ...QR_DEFAULTS, ...readJson(localStorage, QR_STORAGE, {}) }),
-    save(opts) { localStorage.setItem(QR_STORAGE, JSON.stringify(opts)); },
+    load: () => sanitizeQr(readJson(localStorage, QR_STORAGE, {})),
+    save(opts) { localStorage.setItem(QR_STORAGE, JSON.stringify(sanitizeQr(opts))); },
+    sanitize: sanitizeQr,
   };
 
   // Converte as configurações salvas em opções do QRCodeStyling
@@ -244,6 +293,6 @@
     formatCpf, validateCpf, formatCnpj, validateCnpj, formatPhone, validatePhone,
     validateEmail, validateRandom,
     formatCents, formatCurrency, initials,
-    keys, tx, qrSettings, buildQrOptions, imageToSquareDataUrl,
+    keys, tx, qrSettings, buildQrOptions, imageToSquareDataUrl, clampCents,
   };
 })();

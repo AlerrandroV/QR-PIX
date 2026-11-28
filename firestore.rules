@@ -27,6 +27,12 @@ service cloud.firestore {
     function str(v, max) { return v is string && v.size() <= max; }
     function strOrNull(v, max) { return v == null || str(v, max); }
 
+    // Imagem só como data URL embutido (o app gera JPEG). Nada de URL externa:
+    // ela permitiria rastrear quem abre a loja (IP) ou carregar conteúdo de terceiros.
+    function imgOrNull(v, max) {
+      return v == null || (str(v, max) && v.matches('data:image/(png|jpeg|webp);base64,.*'));
+    }
+
     // Mantenha esta lista igual à de firebase.js (RESERVED)
     function reserved(u) {
       return u in ['admin', 'administrador', 'qrpix', 'qr-pix', 'qr.pix', 'suporte', 'support',
@@ -52,7 +58,7 @@ service cloud.firestore {
         && str(d.name, 60) && d.name.size() > 0
         && str(d.get('city', ''), 60)
         && str(d.get('bio', ''), 200)
-        && strOrNull(d.get('avatarDataUrl', null), 120000)
+        && imgOrNull(d.get('avatarDataUrl', null), 120000)
         && str(d.get('whatsapp', ''), 30)
         && str(d.get('instagram', ''), 40)
         && str(d.get('bank', ''), 80)
@@ -86,7 +92,7 @@ service cloud.firestore {
           && str(d.name, 60) && d.name.size() > 0
           && str(d.get('description', ''), 500)
           && d.get('priceCents', 0) is int && d.get('priceCents', 0) >= 0 && d.get('priceCents', 0) <= 1000000000
-          && strOrNull(d.get('imageDataUrl', null), 250000)
+          && imgOrNull(d.get('imageDataUrl', null), 250000)
           && d.get('available', true) is bool
           && d.get('order', 0) is int
           && d.get('updatedAt', 0) is number;

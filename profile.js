@@ -166,7 +166,7 @@
     if (!has) return;
 
     const p = profile;
-    $('p-avatar').innerHTML = p.avatarDataUrl ? `<img src="${esc(p.avatarDataUrl)}" alt="" />` : '<span class="icon">storefront</span>';
+    $('p-avatar').innerHTML = UI.imgTag(p.avatarDataUrl) || '<span class="icon">storefront</span>';
     $('p-name').textContent = p.name;
     $('p-username').textContent = p.username ? '@' + p.username : 'Sem nome de usuário';
     $('p-bio').hidden = !p.bio;

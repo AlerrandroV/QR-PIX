@@ -65,17 +65,24 @@
     const parsed = JSON.parse(await file.text());
     if (!parsed || typeof parsed !== 'object') throw new Error('Arquivo inválido');
     const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-    const keys = Array.isArray(data.keys) ? data.keys : [];
+    // O arquivo pode ter vindo de qualquer pessoa: só entra o que tem formato esperado
+    const keys = window.PixUtils.keys.sanitize(data.keys);
     const profile = data.profile && typeof data.profile === 'object' ? data.profile : null;
     const products = Array.isArray(data.products) ? data.products : null;
-    const settings = data.settings && typeof data.settings === 'object' ? data.settings : {};
-    const qr = data.qrSettings && typeof data.qrSettings === 'object' ? data.qrSettings : null;
+    const raw = data.settings && typeof data.settings === 'object' ? data.settings : {};
+    const settings = {
+      tema: ['light', 'dark', 'system'].includes(raw.tema) ? raw.tema : 'system',
+      eyecare: ['off', 'on', 'night'].includes(raw.eyecare) ? raw.eyecare : 'off',
+    };
+    const qr = data.qrSettings && typeof data.qrSettings === 'object' ? window.PixUtils.qrSettings.sanitize(data.qrSettings) : null;
 
     const ok = await UI.confirm({
       icon: 'restore',
       title: 'Restaurar backup?',
       body: `${keys.length} chave(s)` + (products ? `, ${products.length} produto(s)` : '') +
-        (profile ? ', o perfil da loja' : '') + ' e suas preferências substituirão os dados atuais deste aparelho.',
+        (profile ? ', o perfil da loja' : '') + ' e suas preferências substituirão os dados atuais deste aparelho.' +
+        (profile ? ' A loja volta como não publicada: publique de novo em Perfil.' : '') +
+        ' Restaure apenas arquivos que você mesmo exportou.',
       confirmLabel: 'Restaurar',
     });
     if (!ok) return;
