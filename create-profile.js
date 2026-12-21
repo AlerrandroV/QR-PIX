@@ -51,7 +51,7 @@
     });
     document.querySelectorAll('.stepper__line').forEach((l, i) => l.classList.toggle('is-done', i < n - 1));
     btnPrev.hidden = n === 1;
-    $('btn-next-label').textContent = n === TOTAL ? 'Criar perfil' : 'Continuar';
+    $('btn-next-label').textContent = n === TOTAL ? 'Criar loja' : 'Continuar';
     $('btn-next-icon').textContent = n === TOTAL ? 'check' : 'arrow_forward';
     document.querySelector('.app-main').scrollTo({ top: 0 });
   }
@@ -122,9 +122,9 @@
 
     const choice = await UI.dialog({
       icon: 'check_circle',
-      title: 'Perfil criado!',
+      title: 'Loja criada!',
       body: !publish
-        ? 'Seu perfil está salvo neste aparelho. Você pode publicar a loja quando quiser, na aba Perfil.'
+        ? 'Sua loja está salva neste aparelho. Você pode publicar a loja quando quiser, na aba Loja.'
         : online
           ? 'Sua loja está no ar. Agora adicione produtos ao catálogo.'
           : 'Salvamos tudo neste aparelho. A loja será publicada assim que houver conexão.',

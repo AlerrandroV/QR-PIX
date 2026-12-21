@@ -65,5 +65,5 @@ test('prévia: variáveis de cor e de fonte só com valores gerados (nunca o tex
   assert.match(v['--font-heading'], /Lora/);
   const evil = T.previewVars({ palette: 'custom', color: 'red;}x{', font: '"; }' }, 'light');
   assert.equal(evil['--md-sys-color-primary'], undefined);
-  assert.match(evil['--font-brand'], /Roboto/);
+  assert.match(evil['--font-brand'], /Plus Jakarta Sans/);
 });

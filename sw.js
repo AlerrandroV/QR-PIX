@@ -43,6 +43,8 @@ const PRECACHE_URLS = [
   './pix-utils.js',
   './key-form.js',
   './keys-list.js',
+  './charge.js',
+  './account.js',
   './data.js',
   './profile-form.js',
   './profile.js',

@@ -1,11 +1,11 @@
 /* =================================================================
-   profile.js — aba Perfil (ver a loja + publicação)
+   profile.js — aba Loja (publicação, produtos e pagamentos)
 ================================================================= */
 (function () {
   'use strict';
   const UI = window.QrUI;
   const D = window.QrData;
-  const { KEY_TYPES } = window.PixUtils;
+  const { KEY_TYPES, formatCurrency } = window.PixUtils;
   const esc = UI.escapeHtml;
   const $ = (id) => document.getElementById(id);
 
@@ -21,15 +21,6 @@
     return new Date(ts).toLocaleDateString('pt-BR');
   }
 
-  function contactsHtml(p) {
-    const wa = D.whatsappLink(p.whatsapp);
-    const ig = D.instagramLink(p.instagram);
-    return [
-      wa && `<md-filled-tonal-button href="${esc(wa)}" target="_blank"><md-icon slot="icon">chat</md-icon>WhatsApp</md-filled-tonal-button>`,
-      ig && `<md-filled-tonal-button href="${esc(ig)}" target="_blank"><md-icon slot="icon">photo_camera</md-icon>Instagram</md-filled-tonal-button>`,
-    ].filter(Boolean).join('');
-  }
-
   function renderSync(state) {
     const p = profile;
     const icon = $('sync-icon');
@@ -42,7 +33,7 @@
       [title, text, ic] = ['Publicando…', 'Enviando perfil e catálogo', 'progress_activity'];
       icon.classList.add('spin');
     } else if (!p.published) {
-      [title, text, ic] = ['Somente neste aparelho', 'Seus clientes ainda não veem a loja', 'smartphone'];
+      [title, text, ic] = ['Loja fora do ar', 'Seus clientes ainda não veem a loja', 'public_off'];
     } else if (state === 'error' || (p.dirty && !navigator.onLine)) {
       [title, text, ic] = ['Não publicado', !navigator.onLine ? 'Sem conexão — publicamos quando voltar' : lastSyncCode === 'permission-denied' ? 'O servidor recusou a publicação. Se acabou de atualizar o app, avise o responsável (regras do servidor desatualizadas).' : 'Falha ao enviar. Tente de novo.', 'cloud_off'];
       btn.hidden = !navigator.onLine;
@@ -56,127 +47,6 @@
     $('sync-text').textContent = text;
     icon.textContent = ic;
   }
-
-  // ── Conta ─────────────────────────────────────────────────────
-  let cloudStore = null;
-
-  async function renderAccount() {
-    const sec = $('sec-account');
-    let acc;
-    try {
-      if (!(await D.account.available())) { sec.hidden = true; return; }
-      acc = await D.account.get();
-    } catch { sec.hidden = true; return; }
-    sec.hidden = false;
-
-    const google = acc.kind === 'google';
-    $('acc-icon').textContent = google ? 'verified_user' : 'smartphone';
-    $('acc-title').textContent = google ? 'Conectado ao Google' : 'Somente neste aparelho';
-    $('acc-text').textContent = google
-      ? (acc.email || 'Sua loja acompanha você em qualquer aparelho.')
-      : profile?.published
-        ? 'Se você trocar de celular ou limpar o navegador, perde o acesso para editar a loja publicada. Entre com o Google para protegê-la.'
-        : 'Entre com o Google para recuperar sua loja em outro aparelho.';
-    $('acc-action-icon').textContent = google ? 'logout' : 'login';
-    $('acc-action-label').textContent = google ? 'Sair da conta' : 'Entrar com Google';
-
-    // Conta Google sem loja neste aparelho, mas com loja na nuvem: oferece recuperar
-    $('acc-restore').hidden = true;
-    cloudStore = null;
-    if (google && !profile?.name) {
-      try { cloudStore = await D.account.cloudStore(); } catch {}
-      if (cloudStore) {
-        $('acc-restore-text').textContent = cloudStore.profile.name + ' · @' + cloudStore.profile.username;
-        $('acc-restore').hidden = false;
-      }
-    }
-  }
-
-  async function restoreFromCloud(cloud) {
-    await D.account.restore(cloud);
-    UI.snackbar('Loja recuperada: @' + cloud.profile.username);
-  }
-
-  async function afterSignIn(res) {
-    if (!res.switched) {
-      UI.snackbar('Conta conectada. Você poderá recuperar sua loja em outro aparelho.');
-      return;
-    }
-    // O Google já tinha uma conta (ex.: outro aparelho): passamos a usar ela
-    let cloud = null;
-    try { cloud = await D.account.cloudStore(); } catch {}
-    const local = await D.profile.get();
-
-    if (cloud && !local?.name) return restoreFromCloud(cloud);
-    if (cloud && local?.name) {
-      const choice = await UI.dialog({
-        icon: 'cloud_sync',
-        title: 'Esta conta já tem uma loja',
-        body: `A conta Google já publicou @${cloud.profile.username}. Usar a loja da conta substitui os dados deste aparelho.`,
-        actions: [
-          { label: 'Manter este aparelho', value: 'keep' },
-          { label: 'Usar a da conta', value: 'cloud', variant: 'filled' },
-        ],
-      });
-      if (choice === 'cloud') return restoreFromCloud(cloud);
-      // Mantém o aparelho: a publicação seguinte troca a loja da conta pela daqui
-      await D.profile.save({ publishedUsername: cloud.profile.username });
-      UI.snackbar('Conta conectada. Publicando a loja deste aparelho…');
-      return;
-    }
-    if (local?.published) await D.profile.save({});
-    UI.snackbar('Conta conectada');
-  }
-
-  $('acc-action').addEventListener('click', async () => {
-    const acc = await D.account.get();
-    if (acc.kind === 'google') {
-      const ok = await UI.confirm({
-        icon: 'logout',
-        title: 'Sair da conta Google?',
-        body: 'Sua loja continua no ar, mas só poderá ser editada entrando de novo com esta conta. Este aparelho passa a usar uma conta nova.',
-        confirmLabel: 'Sair',
-        danger: true,
-      });
-      if (!ok) return;
-      await D.account.signOut();
-      UI.snackbar('Você saiu da conta');
-    } else {
-      const res = await D.account.signInWithGoogle();
-      if (res.cancelled) return;
-      if (!res.ok) { UI.snackbar('Não foi possível entrar com o Google. Tente de novo.'); return; }
-      profile = await D.profile.get();
-      await afterSignIn(res);
-    }
-    await render();
-  });
-
-  // Excluir conta (LGPD, art. 18, VI): remove loja, produtos e login dos servidores
-  $('acc-delete').addEventListener('click', async () => {
-    const ok = await UI.confirm({
-      icon: 'delete_forever',
-      title: 'Excluir minha conta?',
-      body: 'Sua loja, seus produtos e o login (inclusive o Google vinculado) serão removidos dos servidores. Os dados salvos neste aparelho continuam, e você pode apagá-los em Ajustes. Não dá para desfazer.',
-      confirmLabel: 'Excluir',
-      danger: true,
-    });
-    if (!ok) return;
-    UI.snackbar('Excluindo…', { duration: 0 });
-    // Pagamentos online: apaga primeiro o que o servidor de pagamentos guarda (pedidos, e-mails de clientes e a autorização)
-    if (window.Payments.enabled()) {
-      try { await window.Payments.deleteMyData(); }
-      catch { return UI.snackbar('Não foi possível apagar os dados de pagamentos agora. Nada foi excluído; tente de novo.', { duration: 7000 }); }
-    }
-    const res = await D.account.deleteAccount();
-    if (res.ok) UI.snackbar('Conta excluída');
-    else if (res.cancelled) UI.snackbar('Exclusão cancelada. Sua loja foi removida, mas o login ainda existe.', { duration: 7000 });
-    else UI.snackbar('Não foi possível excluir agora. Tente de novo.', { duration: 6000 });
-    await render();
-  });
-
-  $('acc-restore').addEventListener('click', async () => {
-    if (cloudStore) { await restoreFromCloud(cloudStore); await render(); }
-  });
 
   // ── Pagamentos online (Mercado Pago) ──────────────────────────
   const Pay = window.Payments;
@@ -203,7 +73,7 @@
     $('pay-switch').disabled = !profile.published;
     $('pay-online-hint').textContent = profile.published
       ? 'O cliente paga por PIX e você vê o pedido confirmado'
-      : 'Publique a loja primeiro, em “Loja pública”';
+      : 'Publique a loja primeiro, no topo desta tela';
   }
 
   $('pay-mp-action').addEventListener('click', async () => {
@@ -259,23 +129,18 @@
     profile = await D.profile.get();
     const has = !!profile?.name;
     $('empty').hidden = has;
-    ['hero', 'sec-public', 'sec-business'].forEach((id) => { $(id).hidden = !has; });
-    $('btn-main').setAttribute('href', has ? 'profile-edit.html' : 'create-profile.html');
-    $('btn-main-label').textContent = has ? 'Editar perfil' : 'Criar perfil';
-    $('btn-main-icon').textContent = has ? 'edit' : 'add';
-    renderAccount();
+    ['hero', 'sec-public', 'sec-quick', 'sec-business', 'sec-pix', 'btn-edit'].forEach((id) => { $(id).hidden = !has; });
+    $('btn-main').setAttribute('href', has ? 'product-edit.html' : 'create-profile.html');
+    $('btn-main-label').textContent = has ? 'Novo produto' : 'Criar minha loja';
     renderPayments();
     if (!has) return;
 
     const p = profile;
     $('p-avatar').innerHTML = UI.imgTag(p.avatarDataUrl) || '<span class="icon">storefront</span>';
     $('p-name').textContent = p.name;
-    $('p-username').textContent = p.username ? '@' + p.username : 'Sem nome de usuário';
+    $('p-username').textContent = [p.username ? '@' + p.username : 'Sem nome de usuário', p.city].filter(Boolean).join(' · ');
     $('p-bio').hidden = !p.bio;
     $('p-bio').textContent = p.bio || '';
-    $('p-city').hidden = !p.city;
-    $('p-city').textContent = p.city || '';
-    $('p-contacts').innerHTML = contactsHtml(p);
 
     $('pub-switch').selected = !!p.published;
     $('pix-switch').selected = !!p.showPix;
@@ -284,14 +149,22 @@
       ? D.storeUrl(p.username).replace(/^https?:\/\//, '')
       : 'Defina um nome de usuário (@) para ter um link próprio';
     $('btn-share').hidden = !p.published || !p.username;
-    $('sync-row').hidden = false;
     renderSync(syncState);
 
     const items = await D.products.all();
     const avail = items.filter((x) => x.available !== false).length;
-    $('p-products').textContent = items.length
-      ? `${items.length} produto(s) · ${avail} disponível(is)`
-      : 'Nenhum produto ainda';
+    $('p-all').hidden = !items.length;
+    $('p-products').textContent = !items.length ? 'Nenhum produto ainda. Adicione o primeiro com foto e preço.'
+      : `${items.length} ${items.length === 1 ? 'produto' : 'produtos'}${avail < items.length ? ` · ${items.length - avail} ${items.length - avail === 1 ? 'esgotado' : 'esgotados'}` : ''}`;
+    $('p-shelf').hidden = !items.length;
+    $('p-shelf').innerHTML = items.slice(0, 8).map((x) => `
+      <a class="product-card${x.available === false ? ' is-unavailable' : ''}" href="product-edit.html?id=${encodeURIComponent(x.id)}">
+        <span class="product-card__media">${UI.imgTag(x.imageDataUrl) || '<span class="icon">image</span>'}</span>
+        <span class="product-card__body">
+          <span class="product-card__name">${esc(x.name)}</span>
+          <span class="product-card__price${x.priceCents ? '' : ' product-card__price--muted'}">${x.priceCents ? formatCurrency(x.priceCents) : 'Sob consulta'}</span>
+        </span>
+      </a>`).join('');
     $('p-key-type').textContent = 'Chave PIX · ' + (KEY_TYPES[p.keyType]?.label || '');
     $('p-key').textContent = p.pixKey || '—';
     $('p-bank').textContent = p.bank || '';
@@ -350,7 +223,7 @@
     if (sw.selected) {
       const sensitive = ['cpf', 'cnpj', 'phone', 'email'].includes(profile.keyType);
       const ok = await UI.confirm({
-        icon: 'pix',
+        icon: 'qr_code_2',
         title: 'Mostrar sua chave PIX na loja?',
         body: sensitive
           ? `Sua chave (${KEY_TYPES[profile.keyType]?.label}) ficará visível a qualquer visitante da loja e pode ser copiada por qualquer pessoa. Para mais privacidade, use uma chave aleatória.`

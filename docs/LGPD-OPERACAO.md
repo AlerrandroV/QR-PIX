@@ -29,10 +29,10 @@ Operadores: Google LLC (Firebase). Confirme no console do Google Cloud que os *D
 2. **Registrar** data, pedido e resposta (uma planilha serve).
 3. **Executar:**
    - *Acesso / portabilidade:* Firebase console → Firestore → `stores/{@}` (e `products`) e Authentication → Users; exporte em JSON e envie ao e-mail da conta.
-   - *Correção:* o titular corrige em Perfil → Editar perfil.
+   - *Correção:* o titular corrige em Loja → Editar loja.
    - *Cliente de uma loja (e-mail do pedido):* localize pelo número do pedido (8 primeiros caracteres do id) e apague o e-mail: `npx wrangler d1 execute qrpix-payments --remote --command "UPDATE orders SET payer_email = NULL WHERE id LIKE '<prefixo>%'"` (dentro de `payments/`).
-   - *Eliminação:* o titular usa Perfil → Conta → **Excluir minha conta** (apaga também pedidos e a autorização do Mercado Pago). Se não conseguir: Firestore → apagar `stores/{@}` (com a subcoleção `products`) e `owners/{uid}`; Authentication → Users → excluir o usuário.
-   - *Revogar consentimento:* Perfil → desligar “Publicar loja” ou “Aceitar PIX na loja”.
+   - *Eliminação:* o titular usa Conta → **Excluir minha conta** (apaga também pedidos e a autorização do Mercado Pago). Se não conseguir: Firestore → apagar `stores/{@}` (com a subcoleção `products`) e `owners/{uid}`; Authentication → Users → excluir o usuário.
+   - *Revogar consentimento:* Loja → desligar “Publicar loja” ou “Aceitar PIX na loja”.
 4. **Responder** por e-mail dentro do prazo.
 5. Se negar o pedido, explique o motivo (por exemplo, não foi possível confirmar a titularidade).
 

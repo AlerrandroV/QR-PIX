@@ -31,11 +31,11 @@
   const SERIF = 'Georgia, "Times New Roman", serif';
   // Fontes do Google Fonts (licença SIL Open Font License; Roboto: Apache 2.0)
   const FONTS = {
-    padrao:     { label: 'Padrão',      sample: 'Roboto',           body: `"Roboto", ${SANS}`,  heading: `"Roboto", ${SANS}`,           css: null },
+    padrao:     { label: 'Padrão',      sample: 'Plus Jakarta Sans', body: `"Plus Jakarta Sans", ${SANS}`, heading: `"Plus Jakarta Sans", ${SANS}`, css: null },
     moderna:    { label: 'Moderna',     sample: 'Inter',            body: `"Inter", ${SANS}`,   heading: `"Inter", ${SANS}`,            css: 'Inter:wght@400;500;700' },
     arredondada:{ label: 'Arredondada', sample: 'Nunito',           body: `"Nunito", ${SANS}`,  heading: `"Nunito", ${SANS}`,           css: 'Nunito:wght@400;600;700' },
     geometrica: { label: 'Geométrica',  sample: 'Poppins',          body: `"Poppins", ${SANS}`, heading: `"Poppins", ${SANS}`,          css: 'Poppins:wght@400;500;600' },
-    elegante:   { label: 'Elegante',    sample: 'Playfair Display', body: `"Roboto", ${SANS}`,  heading: `"Playfair Display", ${SERIF}`, css: 'Playfair+Display:wght@500;700' },
+    elegante:   { label: 'Elegante',    sample: 'Playfair Display', body: `"Roboto", ${SANS}`,  heading: `"Playfair Display", ${SERIF}`, css: 'Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700' },
     classica:   { label: 'Clássica',    sample: 'Lora',             body: `"Lora", ${SERIF}`,   heading: `"Lora", ${SERIF}`,            css: 'Lora:wght@400;500;700' },
   };
 

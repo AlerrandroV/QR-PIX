@@ -139,13 +139,12 @@
   }
 
   // ── Navegação principal (abas) ─────────────────────────────────
-  // Uso: <nav class="app-nav" data-current="home"></nav>
+  // Uso: <nav class="app-nav" data-current="charge"></nav>
   // Para criar uma aba nova, basta adicioná-la aqui.
   const TABS = [
-    { id: 'home',    href: 'index.html',            icon: 'home',       label: 'Início' },
-    { id: 'charge',  href: 'generate-invoice.html', icon: 'qr_code_2',  label: 'Cobrar' },
-    { id: 'catalog', href: 'catalog.html',          icon: 'storefront', label: 'Catálogo' },
-    { id: 'profile', href: 'profile.html',          icon: 'person',     label: 'Perfil' },
+    { id: 'charge',  href: 'index.html',    icon: 'qr_code_2',      label: 'Cobrar' },
+    { id: 'shop',    href: 'profile.html',  icon: 'storefront',     label: 'Loja' },
+    { id: 'account', href: 'settings.html', icon: 'account_circle', label: 'Conta' },
   ];
 
   function renderNav() {

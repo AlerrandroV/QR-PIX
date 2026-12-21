@@ -12,7 +12,7 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "background_color": "#f7f9ff",
+  "background_color": "#ffffff",
   "theme_color": "#006493",
   "categories": [
     "business",
@@ -57,8 +57,8 @@
     {
       "name": "Nova cobrança",
       "short_name": "Cobrar",
-      "description": "Escolher uma chave e gerar um QR Code PIX",
-      "url": "./generate-invoice.html",
+      "description": "Digitar o valor e gerar um QR Code PIX",
+      "url": "./index.html",
       "icons": [
         {
           "src": "qr-customize-icon.png",
@@ -120,9 +120,9 @@
       ]
     },
     {
-      "name": "Perfil da loja",
-      "short_name": "Perfil",
-      "description": "Ver e editar o perfil da loja",
+      "name": "Minha loja",
+      "short_name": "Loja",
+      "description": "Ver e editar sua loja",
       "url": "./profile.html",
       "icons": [
         {
@@ -149,5 +149,5 @@
       "label": "Criação e personalização de QR PIX"
     }
   ],
-  "version": "1.6.0"
+  "version": "2.0.0"
 }

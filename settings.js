@@ -1,5 +1,5 @@
 /* =================================================================
-   settings.js — tela Ajustes
+   settings.js — aba Conta (preferências, backup e sobre)
 ================================================================= */
 (function () {
   'use strict';
@@ -81,7 +81,7 @@
       title: 'Restaurar backup?',
       body: `${keys.length} chave(s)` + (products ? `, ${products.length} produto(s)` : '') +
         (profile ? ', o perfil da loja' : '') + ' e suas preferências substituirão os dados atuais deste aparelho.' +
-        (profile ? ' A loja volta como não publicada: publique de novo em Perfil.' : '') +
+        (profile ? ' A loja volta como não publicada: publique de novo em Loja.' : '') +
         ' Restaure apenas arquivos que você mesmo exportou.',
       confirmLabel: 'Restaurar',
     });
@@ -93,6 +93,7 @@
     if (profile || products) await window.QrData.importAll({ profile, products });
     UI.applyAppearance();
     syncAppearanceUi();
+    syncKeysCount();
     UI.snackbar('Backup restaurado');
   }
 
@@ -117,7 +118,7 @@
       const ok = await UI.confirm({
         icon: 'delete_sweep',
         title: 'Apagar dados deste aparelho?',
-        body: 'Remove suas chaves PIX, o perfil, o catálogo e as preferências guardados aqui. Se quiser manter uma cópia, exporte um backup antes. A loja publicada e a conta não são afetadas: para removê-las, use Perfil → Excluir minha conta.',
+        body: 'Remove suas chaves PIX, o perfil, o catálogo e as preferências guardados aqui. Se quiser manter uma cópia, exporte um backup antes. A loja publicada e a conta não são afetadas: para removê-las, use Conta → Excluir minha conta.',
         confirmLabel: 'Apagar tudo',
         danger: true,
       });
@@ -180,6 +181,11 @@
     }).catch(() => set('Erro ao verificar', 'error'));
   }
 
+  function syncKeysCount() {
+    const n = window.PixUtils.keys.all().length;
+    $('keys-count').textContent = n ? `${n} ${n === 1 ? 'chave salva' : 'chaves salvas'} neste aparelho` : 'Nenhuma chave salva';
+  }
+
   // ── Init ──────────────────────────────────────────────────────
   customElements.whenDefined('md-radio').then(syncAppearanceUi);
   syncAppearanceUi();
@@ -189,4 +195,5 @@
   bindDonate();
   bindWipe();
   bindUpdate();
+  syncKeysCount();
 })();
