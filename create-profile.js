@@ -51,7 +51,7 @@
     });
     document.querySelectorAll('.stepper__line').forEach((l, i) => l.classList.toggle('is-done', i < n - 1));
     btnPrev.hidden = n === 1;
-    $('btn-next-label').textContent = n === TOTAL ? 'Criar perfil' : 'Continuar';
+    $('btn-next-label').textContent = n === TOTAL ? 'Criar loja' : 'Continuar';
     $('btn-next-icon').textContent = n === TOTAL ? 'check' : 'arrow_forward';
     document.querySelector('.app-main').scrollTo({ top: 0 });
   }
