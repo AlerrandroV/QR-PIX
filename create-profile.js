@@ -122,9 +122,9 @@
 
     const choice = await UI.dialog({
       icon: 'check_circle',
-      title: 'Perfil criado!',
+      title: 'Loja criada!',
       body: !publish
-        ? 'Seu perfil está salvo neste aparelho. Você pode publicar a loja quando quiser, na aba Perfil.'
+        ? 'Sua loja está salva neste aparelho. Você pode publicar a loja quando quiser, na aba Loja.'
         : online
           ? 'Sua loja está no ar. Agora adicione produtos ao catálogo.'
           : 'Salvamos tudo neste aparelho. A loja será publicada assim que houver conexão.',

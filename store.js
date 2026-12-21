@@ -34,7 +34,7 @@
       const profile = await D.profile.get();
       if (!profile?.name) {
         showState('storefront', 'Você ainda não tem uma loja', 'Crie seu perfil para montar o catálogo.',
-          '<md-filled-tonal-button href="create-profile.html">Criar perfil</md-filled-tonal-button>');
+          '<md-filled-tonal-button href="create-profile.html">Criar loja</md-filled-tonal-button>');
         return;
       }
       data = { profile, products: await D.products.all() };
@@ -151,7 +151,7 @@
       <div slot="headline">${esc(x.name)}</div>
       <div slot="content" class="form">
         ${UI.imgTag(x.imageDataUrl, 'class="dialog-media"')}
-        <p class="product-card__price">${x.priceCents ? formatCurrency(x.priceCents) : 'Preço sob consulta'}${off ? ' · <span class="badge">Esgotado</span>' : ''}</p>
+        <p class="dialog-price">${x.priceCents ? formatCurrency(x.priceCents) : 'Preço sob consulta'}${off ? ' <span class="badge">Esgotado</span>' : ''}</p>
         ${x.description ? `<p class="body pre-line">${esc(x.description)}</p>` : ''}
       </div>
       <div slot="actions">

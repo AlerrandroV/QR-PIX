@@ -98,7 +98,7 @@ profiles/{id}                      legado da v1.0 (FECHADO; apagar: docs/LGPD-OP
 
 ## Login com Google
 
-- O botão está em **Perfil → Conta**.
+- O botão está em **Conta**.
 - Quem já publicou como anônimo e entra com o Google mantém a loja: o Firebase **vincula** o Google à conta anônima, e o `uid` não muda.
 - Se esse Google já estava ligado a outra conta (por exemplo, usado em outro aparelho), o app passa a usar essa conta e oferece **recuperar a loja** dela (ou manter os dados deste aparelho).
 - **Sair da conta** não apaga a loja do servidor, mas o aparelho vira uma conta anônima nova: a loja só pode ser editada entrando de novo com o mesmo Google.

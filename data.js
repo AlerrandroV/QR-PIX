@@ -352,7 +352,7 @@
 
   // Restauração de backup (substitui os dados locais)
   // Um backup NUNCA publica nada sozinho: a loja volta como "não publicada" e o
-  // vendedor decide em Perfil. Assim um arquivo alheio não vai ao ar na sua conta.
+  // vendedor decide em Loja. Assim um arquivo alheio não vai ao ar na sua conta.
   async function importAll({ profile: p, products: list }) {
     if (p && typeof p === 'object') await kvSet('profile', { ...cleanProfile(p), published: false, publishedUsername: '', dirty: true });
     if (Array.isArray(list)) await kvSet('products', cleanProducts(list));

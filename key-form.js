@@ -114,5 +114,53 @@
     field.addEventListener('input', () => onChange && onChange());
   }
 
-  window.KeyForm = { mount, bankAutocomplete };
+  /**
+   * Formulário completo de nova chave (primeiro uso e "Nova chave PIX").
+   * onSaved(entry) recebe a chave já salva e no topo da lista.
+   */
+  function mountNewKey(container, { onChange, onSaved }) {
+    container.innerHTML = `
+      <div class="card form">
+        <p class="field-label" id="nk-type-label">Tipo de chave</p>
+        <md-chip-set id="key-types" aria-labelledby="nk-type-label"></md-chip-set>
+        <div class="field">
+          <md-outlined-text-field id="field-key" label="Escolha o tipo acima" disabled autocomplete="off" supporting-text=" ">
+            <md-icon slot="leading-icon">key</md-icon>
+          </md-outlined-text-field>
+          <span class="field__status" id="key-status" aria-hidden="true"></span>
+        </div>
+        <md-outlined-text-field id="field-name" label="Nome do recebedor" autocomplete="name" required no-asterisk>
+          <md-icon slot="leading-icon">person</md-icon>
+        </md-outlined-text-field>
+        <div class="field">
+          <md-outlined-text-field id="field-bank" label="Banco ou instituição (opcional)" autocomplete="off">
+            <md-icon slot="leading-icon">account_balance</md-icon>
+          </md-outlined-text-field>
+        </div>
+        <p class="section__hint">Estes dados ficam <strong>só neste aparelho</strong>. <a href="privacidade.html">Política de privacidade</a>.</p>
+      </div>`;
+    const el = (id) => container.querySelector('#' + id);
+    const name = el('field-name'), bank = el('field-bank');
+    let keyForm = null;
+    const isValid = () => !!((name.value || '').trim() && keyForm?.isValid());
+    const update = () => onChange && onChange(isValid());
+    keyForm = mount({ chips: el('key-types'), field: el('field-key'), status: el('key-status'), onChange: update });
+    bankAutocomplete(bank, update);
+    name.addEventListener('input', update);
+
+    function submit() {
+      if (!isValid()) { keyForm.showErrors(); return; }
+      const { keys } = window.PixUtils;
+      const entry = keys.add({ name: name.value.trim().slice(0, 60), bank: (bank.value || '').trim().slice(0, 80), keyType: keyForm.type(), key: keyForm.value() });
+      keys.touch(entry.id);
+      onSaved(entry);
+    }
+    // Enter no último campo envia (web components não disparam o submit implícito do formulário)
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.defaultPrevented && e.target.matches('md-outlined-text-field')) { e.preventDefault(); submit(); }
+    });
+    return { isValid, submit };
+  }
+
+  window.KeyForm = { mount, mountNewKey, bankAutocomplete };
 })();

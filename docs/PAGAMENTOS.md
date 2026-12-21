@@ -6,9 +6,9 @@
 
 ## 1. O que faz
 
-- O vendedor **conecta a própria conta do Mercado Pago** (autorização OAuth) em Perfil → Pagamentos online.
+- O vendedor **conecta a própria conta do Mercado Pago** (autorização OAuth) em Loja → Pagamentos online.
 - O cliente toca em **Pagar online** num produto da loja, informa o e-mail e recebe um **PIX** (QR Code e Copia e Cola).
-- Quando o Mercado Pago confirma, o pedido vira **Pago** e aparece em Perfil → Pedidos. A tela do cliente confirma sozinha.
+- Quando o Mercado Pago confirma, o pedido vira **Pago** e aparece em Loja → Pedidos. A tela do cliente confirma sozinha.
 - **O dinheiro cai direto na conta do vendedor.** O QR PIX nunca recebe, guarda nem repassa valores.
 
 O que **não** faz (ainda): cartão e boleto, carrinho com vários itens ou quantidades, reembolso pela tela (use o painel do Mercado Pago), comissão da plataforma, notificação por e-mail ao vendedor, Bitcoin (veja a seção 8).
@@ -89,7 +89,7 @@ Preencha `payments-config.js`:
 window.QRPIX_PAYMENTS_API = 'https://pagamentos.qrpix.site';
 ```
 
-e publique o site. Cada vendedor conecta a conta em **Perfil → Pagamentos online** e liga "Aceitar pagamento online na loja".
+e publique o site. Cada vendedor conecta a conta em **Loja → Pagamentos online** e liga "Aceitar pagamento online na loja".
 
 ### 4.4 Teste no sandbox (obrigatório antes de usar de verdade)
 
@@ -117,7 +117,7 @@ O código foi escrito **sem acesso à documentação oficial**. Cada item abaixo
 | Produto, valor e situação do pedido | D1 (`orders`) | Enquanto a conta do vendedor existir |
 | IP | Só como HMAC, no limitador | Apagado em até 1 dia |
 
-**Excluir minha conta** (Perfil → Conta) chama `DELETE /v1/account` no servidor de pagamentos antes de apagar o login, removendo conexão, pedidos e estados. Pedido de cliente para apagar o e-mail: veja `docs/LGPD-OPERACAO.md`.
+**Excluir minha conta** (Conta) chama `DELETE /v1/account` no servidor de pagamentos antes de apagar o login, removendo conexão, pedidos e estados. Pedido de cliente para apagar o e-mail: veja `docs/LGPD-OPERACAO.md`.
 
 ## 7. Operação
 

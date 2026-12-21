@@ -1,18 +1,15 @@
 /* =================================================================
    keys-list.js — lista de chaves PIX salvas (componente reutilizável).
-   Usado na Início (recentes) e em Cobrar (lista completa + busca).
+   Usado em Cobrar (escolher quem recebe) e em Minhas chaves (busca e exclusão).
    Depende de ui.js (QrUI) e pix-utils.js (PixUtils).
+
+   mount(container, { onPick(k), selectedId, deletable, onRender(total) })
 ================================================================= */
 (function () {
   'use strict';
-  const { keys, tx, KEY_TYPES, initials } = window.PixUtils;
-  const esc = window.QrUI.escapeHtml;
-
-  function startCharge(k) {
-    keys.touch(k.id);
-    tx.set({ bank: k.bank, name: k.name, keyType: k.keyType, key: k.key, city: k.city });
-    location.href = 'set-value.html';
-  }
+  const { keys, KEY_TYPES, initials } = window.PixUtils;
+  const UI = window.QrUI;
+  const esc = UI.escapeHtml;
 
   function matches(k, q) {
     if (!q) return true;
@@ -20,86 +17,65 @@
     return [k.name, k.bank, k.key].some((v) => String(v || '').toLowerCase().includes(n));
   }
 
-  function mount(container, opts = {}) {
-    const { limit = Infinity, compact = false, onRender } = opts;
+  function mount(container, { onPick, selectedId = '', deletable = false, onRender } = {}) {
     let query = '';
 
-    function emptyHtml() {
-      if (query) {
-        return `<div class="empty">
+    const emptyHtml = () => (query
+      ? `<div class="empty">
           <span class="empty__icon"><span class="icon">search_off</span></span>
           <p class="empty__title">Nenhuma chave encontrada</p>
           <p class="empty__text">Nada corresponde a “${esc(query)}”.</p>
-        </div>`;
-      }
-      return `<div class="empty">
-        <span class="empty__icon"><span class="icon">key</span></span>
-        <p class="empty__title">Nenhuma chave cadastrada</p>
-        <p class="empty__text">Cadastre uma chave PIX para começar a gerar cobranças.</p>
-        ${compact ? '<md-filled-tonal-button href="new-key.html"><md-icon slot="icon">add</md-icon>Cadastrar chave</md-filled-tonal-button>' : ''}
-      </div>`;
+        </div>`
+      : `<div class="empty">
+          <span class="empty__icon"><span class="icon">key</span></span>
+          <p class="empty__title">Nenhuma chave cadastrada</p>
+          <p class="empty__text">Cadastre uma chave PIX para começar a cobrar.</p>
+        </div>`);
+
+    async function remove(k) {
+      const ok = await UI.confirm({
+        icon: 'delete', title: 'Excluir chave?', body: `${k.name} — ${k.key}`, confirmLabel: 'Excluir', danger: true,
+      });
+      if (!ok) return;
+      keys.remove(k.id);
+      render();
+      UI.snackbar('Chave excluída', {
+        action: 'Desfazer',
+        onAction: () => { keys.save([k, ...keys.all()]); render(); },
+      });
     }
 
     function render() {
       const all = keys.all();
-      const list = all.filter((k) => matches(k, query)).slice(0, limit);
+      const list = all.filter((k) => matches(k, query));
       container.classList.toggle('card--list', list.length > 0);
-
-      if (!list.length) {
-        container.innerHTML = emptyHtml();
-      } else {
-        container.innerHTML = list.map((k) => `
-          <div class="list-item list-item--action list-item--two-line" role="button" tabindex="0" data-id="${esc(k.id)}">
-            <span class="list-item__leading list-item__leading--primary list-item__leading--avatar">${esc(initials(k.name))}</span>
-            <span class="list-item__content">
+      container.innerHTML = !list.length ? emptyHtml() : list.map((k) => {
+        const on = k.id === selectedId;
+        return `
+          <div class="list-item list-item--action list-item--two-line${on ? ' is-selected' : ''}" data-id="${esc(k.id)}">
+            <span class="list-item__leading list-item__leading--primary list-item__leading--avatar" aria-hidden="true">${esc(initials(k.name))}</span>
+            <button class="list-item__content list-item__main" type="button"${on ? ' aria-current="true"' : ''}>
               <span class="list-item__headline">${esc(k.name)}</span>
-              <span class="list-item__supporting">${[k.bank, KEY_TYPES[k.keyType]?.label || k.keyType].filter(Boolean).map(esc).join(' · ')}</span>
-              ${compact ? '' : `<span class="list-item__supporting mono">${esc(k.key)}</span>`}
-            </span>
+              <span class="list-item__supporting">${[k.bank, `${KEY_TYPES[k.keyType]?.label || k.keyType} ${k.key}`].filter(Boolean).map(esc).join(' · ')}</span>
+            </button>
             <span class="list-item__trailing">
-              ${compact
-                ? '<span class="icon">chevron_right</span>'
-                : '<md-icon-button data-delete aria-label="Excluir chave"><md-icon>delete</md-icon></md-icon-button>'}
+              ${deletable ? `<md-icon-button data-delete aria-label="Excluir chave de ${esc(k.name)}"><md-icon>delete</md-icon></md-icon-button>`
+                : on ? '<span class="icon icon--filled">check_circle</span>' : ''}
             </span>
-          </div>`).join('');
+          </div>`;
+      }).join('');
 
-        container.querySelectorAll('[data-id]').forEach((row) => {
-          const k = all.find((x) => x.id === row.dataset.id);
-          row.addEventListener('click', (e) => {
-            if (e.target.closest('[data-delete]')) return;
-            startCharge(k);
-          });
-          row.addEventListener('keydown', (e) => {
-            if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startCharge(k); }
-          });
-          row.querySelector('[data-delete]')?.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            const ok = await window.QrUI.confirm({
-              icon: 'delete',
-              title: 'Excluir chave?',
-              body: `${k.name} — ${k.key}`,
-              confirmLabel: 'Excluir',
-              danger: true,
-            });
-            if (!ok) return;
-            keys.remove(k.id);
-            render();
-            window.QrUI.snackbar('Chave excluída', {
-              action: 'Desfazer',
-              onAction: () => { keys.save([k, ...keys.all()]); render(); },
-            });
-          });
-        });
-      }
-      onRender && onRender(all.length, list.length);
+      container.querySelectorAll('[data-id]').forEach((row) => {
+        const k = all.find((x) => x.id === row.dataset.id);
+        row.querySelector('.list-item__main').addEventListener('click', () => onPick && onPick(k));
+        row.querySelector('[data-delete]')?.addEventListener('click', () => remove(k));
+      });
+      onRender && onRender(all.length);
     }
 
     render();
-    return {
-      render,
-      search(q) { query = q.trim(); render(); },
-    };
+    return { render, search(q) { query = q.trim(); render(); } };
   }
 
-  window.KeysList = { mount, startCharge };
+  window.KeysList = { mount };
 })();

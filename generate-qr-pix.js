@@ -42,10 +42,10 @@
   // ── QR Code ───────────────────────────────────────────────────
   const cfg = qrSettings.load();
   const frame = $('qr-output');
-  const qrSize = Math.max(200, Math.min(320, window.innerWidth - 96, Math.floor(window.innerHeight * 0.42)));
+  const qrSize = Math.max(200, Math.min(340, window.innerWidth - 48, Math.floor(window.innerHeight * 0.44)));
   frame.style.setProperty('--qr-size', qrSize + 'px');
   // Canvas em 2× a área visível: nítido em telas de alta densidade
-new QRCodeStyling(buildQrOptions(cfg, { data: payload, size: qrSize * 2, type: 'canvas' })).append(frame);
+  new QRCodeStyling(buildQrOptions(cfg, { data: payload, size: qrSize * 2, type: 'canvas' })).append(frame);
 
   const fileQr = (size) => new QRCodeStyling(buildQrOptions(cfg, { data: payload, size, type: 'canvas' }));
   const fileName = 'qrpix-' + (t.name || 'cobranca').toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-');

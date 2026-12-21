@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f7f9ff" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Criar perfil — QR PIX</title>
+  <title>Criar loja — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
   <script src="data.js"></script>
@@ -15,7 +15,7 @@
   <script src="profile-form.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" />
   <link rel="stylesheet" href="style.css" />
   <script type="module" src="material.js"></script>
@@ -26,7 +26,7 @@
     <md-icon-button data-nav="back" data-fallback="profile.html" aria-label="Voltar">
       <md-icon>arrow_back</md-icon>
     </md-icon-button>
-    <h1 class="app-bar__title">Criar perfil</h1>
+    <h1 class="app-bar__title">Criar loja</h1>
   </header>
 
   <nav class="stepper" aria-label="Etapas">
@@ -162,7 +162,7 @@
             <md-switch id="chk-publish" aria-label="Publicar loja agora"></md-switch>
           </label>
           <label class="list-item list-item--action list-item--two-line" id="pix-row">
-            <span class="list-item__leading"><span class="icon">pix</span></span>
+            <span class="list-item__leading"><span class="icon">qr_code_2</span></span>
             <span class="list-item__content">
               <span class="list-item__headline">Aceitar PIX na loja</span>
               <span class="list-item__supporting list-item__supporting--wrap">Mostra sua chave PIX a quem visitar a loja, com o botão “Pagar com PIX”. Se for CPF, telefone ou e-mail, ela ficará pública: prefira uma chave aleatória.</span>
