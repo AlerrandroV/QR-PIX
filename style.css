@@ -731,7 +731,7 @@ body:not(:has(.app-footer, .app-nav)) .page {
 .list-item:has(.list-item__main) .list-item__trailing { position: relative; z-index: 1; }
 
 /* Com icon-button no fim, compensa o padding */
-.list-item:has(.list-item__trailing > md-icon-button) { padding-inline-end: var(--space-1); }
+.list-item:has(.list-item__trailing > md-icon-button:last-child) { padding-inline-end: var(--space-1); }
 
 /* Painel expansível dentro de lista (ex.: escolha de tema) */
 .expand > .list-item .list-item__trailing .icon { transition: transform var(--duration-medium) var(--motion-standard); }
@@ -1209,10 +1209,16 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
   background: var(--md-sys-color-surface);
   padding-block: var(--space-2) var(--space-4);
   margin-top: calc(var(--space-2) * -1);
+  margin-inline: calc(var(--gutter) * -1);   /* cobre também as prateleiras que vão até a borda */
   display: flex;
   justify-content: center;
 }
 .sticky-preview .qr-frame { --qr-size: 168px; }
+@media (max-height: 620px) { .sticky-preview .qr-frame { --qr-size: 128px; border-radius: 16px; padding: var(--space-2); } }
+
+/* O foco do teclado não pode parar embaixo da prévia */
+.app-main:has(.sticky-preview) { scroll-padding-top: 208px; }
+@media (max-height: 620px) { .app-main:has(.sticky-preview) { scroll-padding-top: 168px; } }
 
 /* ---- Bloco de código (Pix Copia e Cola) ---- */
 .code {
@@ -1393,6 +1399,58 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
 .store-preview .product-grid { grid-template-columns: repeat(2, 1fr); }
 .store-preview .product-grid--lista, .store-preview .product-grid--vitrine { grid-template-columns: 1fr; }
 .store-preview .product-card { cursor: default; }
+
+/* ---- Editor do QR Code ---- */
+.shelf--models { gap: var(--space-2); padding-block: 2px; }
+.shelf--models .choice { width: 104px; flex-shrink: 0; scroll-snap-align: start; }
+.shelf--models .choice input:not(:checked) + .choice__body { border-color: var(--md-sys-color-outline-variant); }
+.shelf--models .choice__body { padding: var(--space-2); gap: var(--space-2); }
+.shelf--models svg { width: 100%; border-radius: var(--shape-sm); border: 1px solid var(--md-sys-color-outline-variant); }
+.choice-grid--shapes { grid-template-columns: repeat(3, 1fr); }
+.choice-grid--four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 359px) { .choice-grid--four { grid-template-columns: repeat(2, 1fr); } }
+.choice-grid--shapes .choice__body { height: 100%; justify-content: flex-start; gap: var(--space-2); border-color: var(--md-sys-color-outline-variant); }
+.choice-grid--shapes svg { width: 40px; height: 40px; }
+.choice-grid--shapes .choice input:checked + .choice__body { border-color: var(--md-sys-color-primary); }
+/* A borda de 2px da opção marcada não pode empurrar o conteúdo */
+.choice input:checked + .choice__body { box-shadow: inset 0 0 0 1px var(--md-sys-color-primary); border-width: 1px; }
+.color-chip { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--shape-full); border: 1px solid var(--md-sys-color-outline); }
+.banner .grow-text { flex: 1; }
+.banner md-text-button { --md-text-button-label-text-color: currentColor; flex-shrink: 0; margin-block: -6px; }
+
+/* ---- Seletor de cores ---- */
+.sheet--color { max-height: 62dvh; box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant); }
+.sheet--color::backdrop { background: rgb(0 0 0 / .12); }   /* a prévia continua visível atrás */
+.sheet--color .sheet__header { position: sticky; top: calc(var(--space-5) * -1); z-index: 1; margin-block: calc(var(--space-5) * -1) calc(var(--space-2) * -1); padding-block: var(--space-5) var(--space-2); background: inherit; }
+.sheet--color .sheet__header md-filled-button { --md-filled-button-container-height: 40px; --md-filled-button-container-shape: 12px; }
+@media (min-width: 600px) { .sheet--color { margin: auto auto var(--space-4); } }
+.color-dots { display: grid; grid-template-columns: repeat(auto-fill, 44px); gap: var(--space-2); }
+.color-dot {
+  width: 44px; height: 44px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--shape-full);
+  background: var(--c);
+  cursor: pointer;
+}
+.color-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--md-sys-color-surface), 0 0 0 4px var(--md-sys-color-primary); }
+.color-custom summary { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.color-custom summary::-webkit-details-marker { display: none; }
+.color-custom summary .icon:last-child { margin-inline-start: auto; }
+.color-custom[open] summary .icon:last-child { transform: rotate(180deg); }
+.color-custom md-outlined-text-field { margin-top: var(--space-3); }
+.color-range { display: block; font-size: 13px; font-weight: 600; color: var(--md-sys-color-on-surface-variant); padding-block: var(--space-1); }
+.color-range input {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 44px;
+  background: none; cursor: pointer;
+}
+.color-range input::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline); background: var(--track); }
+.color-range input::-moz-range-track { height: 16px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline); background: var(--track); }
+.color-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -7px; border-radius: 50%; border: 3px solid #fff; background: #1f2937; box-shadow: var(--elevation-1); }
+.color-range input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: #1f2937; box-shadow: var(--elevation-1); }
+.color-range [data-k="h"] { --track: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.color-range [data-k="s"] { --track: linear-gradient(90deg, var(--pale), var(--vivid)); }
+.color-range [data-k="v"] { --track: linear-gradient(90deg, #000, var(--bright)); }
 
 /* ---- Imagem grande (edição de produto / detalhe) ---- */
 .media-picker {

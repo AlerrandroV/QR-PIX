@@ -1,7 +1,8 @@
 /* =================================================================
    qr-customize.js — tela Estilo do QR Code
-   Controles declarativos: [data-option="chave"] em chips, cores e
-   sliders; a chave corresponde a PixUtils.QR_DEFAULTS.
+   Do simples ao detalhado: modelos → cores → logo → formatos → avançado.
+   Formatos e modelos vêm de qr-styles.js; as cores, de color-picker.js.
+   Sliders: [data-option="chave"], com as chaves de PixUtils.QR_DEFAULTS.
 ================================================================= */
 (function () {
   'use strict';
@@ -12,16 +13,17 @@
   let saved = qrSettings.load();
   let current = { ...saved };
 
-  const ECC = [
-    { title: 'Baixa (L)', pct: '7%' },
-    { title: 'Média (M)', pct: '15%' },
-    { title: 'Quartil (Q)', pct: '25%' },
-    { title: 'Alta (H)', pct: '30%' },
-  ];
+  const S = window.QrStyles;
+  const esc = UI.escapeHtml;
+  const CORNER_KEYS = ['cornerSqColor', 'cornerDotColor'];
+  const hasSplit = (c) => CORNER_KEYS.some((k) => c[k] !== c.dotsColor);
+  let split = hasSplit(current);          // cantos com cor diferente dos pontos
+
   const FORMAT = {
     margin: (v) => v + ' px',
     logoMargin: (v) => v + ' px',
     logoSize: (v) => Math.round(v * 100) + '%',
+    eccLevel: (v) => ['Básica', 'Média', 'Alta', 'Máxima'][v],
   };
 
   const isDirty = () => JSON.stringify(current) !== JSON.stringify(saved);
@@ -33,27 +35,31 @@
   function refresh() {
     preview.update(buildQrOptions(current, { data: 'https://qrpix.site', size: 336, type: 'canvas' }));
     $('btn-save').disabled = !isDirty();
+    const state = S.readability(current);
+    $('contrast').hidden = state === 'ok';
+    $('contrast-text').textContent = state === 'low'
+      ? 'As cores estão parecidas demais: alguns celulares podem não ler o código.'
+      : state === 'inverted' ? 'O código está mais claro que o fundo: alguns bancos não leem assim.' : '';
   }
 
   // ── Sincroniza controles com o estado ─────────────────────────
   function syncControls() {
-    document.querySelectorAll('md-chip-set[data-option]').forEach((set) => {
-      const val = String(current[set.dataset.option] ?? '');
-      set.querySelectorAll('md-filter-chip').forEach((c) => { c.selected = c.dataset.value === val; });
+    renderShapes();
+    const model = S.matchModel(current);
+    document.querySelectorAll('input[name="model"]').forEach((r) => { r.checked = r.value === model; });
+    $('main-color-label').textContent = split ? 'Cor dos pontos' : 'Cor do QR Code';
+    document.querySelectorAll('.color-row').forEach((row) => {
+      const c = current[colorKey(row)];
+      row.querySelector('.color-chip').style.background = c;
+      row.setAttribute('aria-label', `${row.textContent.trim()}: ${window.ColorPicker.NAMES[c] || c}`);
     });
-    document.querySelectorAll('input[type="color"][data-option]').forEach((inp) => {
-      inp.value = current[inp.dataset.option];
-      inp.closest('.swatch').style.background = inp.value;
-    });
+    $('split-switch').selected = split;
+    $('split-colors').hidden = !split;
     document.querySelectorAll('md-slider[data-option]').forEach((s) => { s.value = current[s.dataset.option]; });
     document.querySelectorAll('[data-display]').forEach((el) => {
       const k = el.dataset.display;
       el.textContent = FORMAT[k] ? FORMAT[k](current[k]) : current[k];
     });
-    const e = ECC[current.eccLevel] || ECC[0];
-    $('ecc-title').textContent = e.title;
-    $('ecc-badge').textContent = e.pct + ' de recuperação';
-
     const hasLogo = !!current.logoDataUrl;
     $('btn-clear-logo').hidden = !hasLogo;
     document.querySelectorAll('[data-logo-only]').forEach((el) => { el.hidden = !hasLogo; });
@@ -69,14 +75,67 @@
   }
 
   // ── Bind controles ────────────────────────────────────────────
-  document.querySelectorAll('md-chip-set[data-option]').forEach((setEl) => {
-    setEl.querySelectorAll('md-filter-chip').forEach((chip) => {
-      chip.addEventListener('click', () => set(setEl.dataset.option, chip.dataset.value));
-    });
+  const tile = (name, id, label, drawing) => `
+    <label class="choice">
+      <input type="radio" name="${name}" value="${id}" aria-label="${esc(label)}" />
+      <span class="choice__body" aria-hidden="true">${drawing}<span>${esc(label)}</span></span>
+    </label>`;
+
+  // Modelos: trocam formatos e cores; a logo e os ajustes finos ficam
+  $('opt-model').innerHTML = Object.entries(S.MODELS).map(([id, m]) => tile('model', id, m.label, S.miniSvg(m.style))).join('');
+  $('opt-model').addEventListener('change', (e) => {
+    current = { ...current, ...S.MODELS[e.target.value].style };
+    split = hasSplit(current);
+    syncControls();
+    refresh();
   });
 
-  document.querySelectorAll('input[type="color"][data-option]').forEach((inp) => {
-    inp.addEventListener('input', () => set(inp.dataset.option, inp.value));
+  // Formatos: o desenho de "Igual aos pontos" acompanha o formato dos pontos
+  const SHAPES = [
+    ['dotsType', S.DOTS, S.dotsSvg],
+    ['cornerSqType', S.CORNERS, S.cornerSvg],
+    ['cornerDotType', S.CENTERS, S.centerSvg],
+  ];
+  SHAPES.forEach(([key, table, draw]) => {
+    const box = $('opt-' + key);
+    box.innerHTML = Object.entries(table).map(([id, label]) => tile(key, id, label, draw(id, current))).join('');
+    box.addEventListener('change', (e) => set(key, e.target.value));
+  });
+  function renderShapes() {
+    SHAPES.forEach(([key, , draw]) => $('opt-' + key).querySelectorAll('input').forEach((inp) => {
+      inp.checked = inp.value === String(current[key]);
+      if (inp.value === '') inp.nextElementSibling.querySelector('svg').outerHTML = draw('', current);
+    }));
+  }
+
+  // Cores
+  function colorKey(row) { return row.dataset.color === 'main' ? 'dotsColor' : row.dataset.color; }
+  function setColor(key, hex) {
+    current[key] = hex;
+    if (key === 'dotsColor' && !split) CORNER_KEYS.forEach((k) => { current[k] = hex; });
+    syncControls();
+    refresh();
+  }
+  document.querySelectorAll('.color-row').forEach((row) => row.addEventListener('click', () => {
+    const key = colorKey(row);
+    window.ColorPicker.open({
+      title: row.querySelector('.list-item__headline').textContent,
+      value: current[key],
+      suggestions: key === 'bgColor' ? window.ColorPicker.LIGHT : window.ColorPicker.DARK,
+      onInput: (hex) => setColor(key, hex),
+    });
+  }));
+  $('split-switch').addEventListener('change', (e) => {
+    split = e.target.selected;
+    if (!split) CORNER_KEYS.forEach((k) => { current[k] = current.dotsColor; });
+    syncControls();
+    refresh();
+  });
+  $('btn-fix').addEventListener('click', () => {
+    current = S.fixColors(current);
+    syncControls();
+    refresh();
+    UI.snackbar('Cores ajustadas para leitura');
   });
 
   document.querySelectorAll('md-slider[data-option]').forEach((s) => {
@@ -116,7 +175,17 @@
       return false;
     }
   }
-  $('btn-save').addEventListener('click', save);
+  $('btn-save').addEventListener('click', async () => {
+    if (S.readability(current) === 'low') {
+      const ok = await UI.confirm({
+        icon: 'warning', title: 'Salvar mesmo assim?',
+        body: 'As cores estão parecidas demais e o banco do cliente pode não conseguir ler o código.',
+        confirmLabel: 'Salvar assim', cancelLabel: 'Voltar',
+      });
+      if (!ok) return;
+    }
+    save();
+  });
 
   $('btn-reset').addEventListener('click', async () => {
     const ok = await UI.confirm({
@@ -127,6 +196,7 @@
     });
     if (!ok) return;
     current = { ...QR_DEFAULTS };
+    split = false;
     syncControls();
     refresh();
   });
@@ -150,7 +220,7 @@
   window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ── Init (após os web components existirem) ───────────────────
-  Promise.all(['md-filter-chip', 'md-slider'].map((t) => customElements.whenDefined(t)))
+  Promise.all(['md-switch', 'md-slider'].map((t) => customElements.whenDefined(t)))
     .then(syncControls);
   syncControls();
   refresh();
