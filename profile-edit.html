@@ -10,6 +10,7 @@
   <title>Editar loja — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="data.js"></script>
   <script src="key-form.js"></script>
   <script src="profile-form.js"></script>
@@ -62,10 +63,10 @@
         <div class="card form">
           <md-outlined-text-field id="f-whatsapp" label="WhatsApp" type="tel" inputmode="tel" placeholder="(00) 00000-0000"
             supporting-text="Os pedidos do catálogo abrem uma conversa com este número">
-            <md-icon slot="leading-icon">chat</md-icon>
+            <span class="brand-icon" slot="leading-icon" style="--brand:url(icons/brands/whatsapp.svg)" aria-hidden="true"></span>
           </md-outlined-text-field>
           <md-outlined-text-field id="f-instagram" label="Instagram" prefix-text="@" autocomplete="off">
-            <md-icon slot="leading-icon">photo_camera</md-icon>
+            <span class="brand-icon" slot="leading-icon" style="--brand:url(icons/brands/instagram.svg)" aria-hidden="true"></span>
           </md-outlined-text-field>
         </div>
       </section>

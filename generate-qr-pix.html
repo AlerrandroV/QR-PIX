@@ -10,6 +10,7 @@
   <title>QR Code PIX — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="pix-payload.js"></script>
   <script src="qr-code-styling.js"></script>
   <script src="qr-styles.js"></script>
@@ -56,7 +57,7 @@
       </section>
 
       <section class="section" aria-labelledby="sec-copy">
-        <div class="section__header"><h2 class="section__title" id="sec-copy">Pix Copia e Cola</h2></div>
+        <div class="section__header"><h2 class="section__title section__title--brand" id="sec-copy"><span class="brand-icon" style="--brand:url(icons/brands/pix.svg)" aria-hidden="true"></span>Pix Copia e Cola</h2></div>
         <div class="card">
           <p class="code" id="copypaste-code"></p>
           <div class="card__actions">
@@ -84,14 +85,14 @@
             </span>
           </div>
           <div class="list-item">
-            <span class="list-item__leading list-item__leading--plain"><span class="icon">account_balance</span></span>
+            <span class="list-item__leading list-item__leading--plain" id="info-bank-icon"></span>
             <span class="list-item__content">
               <span class="list-item__overline">Instituição</span>
               <span class="list-item__headline list-item__headline--wrap" id="info-bank">—</span>
             </span>
           </div>
           <div class="list-item">
-            <span class="list-item__leading list-item__leading--plain"><span class="icon">key</span></span>
+            <span class="list-item__leading list-item__leading--plain"><span class="brand-icon" style="--brand:url(icons/brands/pix.svg)" aria-hidden="true"></span></span>
             <span class="list-item__content">
               <span class="list-item__overline" id="info-key-type">Chave PIX</span>
               <span class="list-item__headline list-item__headline--wrap selectable" id="info-key">—</span>

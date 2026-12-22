@@ -22,14 +22,15 @@
     sec.hidden = false;
 
     const google = acc.kind === 'google';
-    $('acc-icon').textContent = google ? 'verified_user' : 'smartphone';
+    const G = window.Brands.icon('google');
+    $('acc-icon').innerHTML = google ? G : '<span class="icon">smartphone</span>';
     $('acc-title').textContent = google ? 'Conectado ao Google' : 'Somente neste aparelho';
     $('acc-text').textContent = google
       ? (acc.email || 'Sua loja acompanha você em qualquer aparelho.')
       : profile?.published
         ? 'Se você trocar de celular ou limpar o navegador, perde o acesso para editar a loja publicada. Entre com o Google para protegê-la.'
         : 'Entre com o Google para recuperar sua loja em outro aparelho.';
-    $('acc-action-icon').textContent = google ? 'logout' : 'login';
+    $('acc-action-icon').innerHTML = google ? '<span class="icon">logout</span>' : G;
     $('acc-action-label').textContent = google ? 'Sair da conta' : 'Entrar com Google';
 
     // Conta Google sem loja neste aparelho, mas com loja na nuvem: oferece recuperar

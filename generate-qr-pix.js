@@ -33,6 +33,7 @@
   $('info-to').textContent = t.value ? `para ${t.name}` : `${t.name} · o cliente digita o valor`;
   $('info-name').textContent = t.name;
   $('info-bank').textContent = t.bank || '—';
+  $('info-bank-icon').innerHTML = window.Brands.avatar(t.bank, { icon: 'account_balance' });
   $('info-key-type').textContent = 'Chave PIX · ' + (KEY_TYPES[t.keyType]?.label || t.keyType);
   $('info-key').textContent = t.key;
   $('copypaste-code').textContent = payload;

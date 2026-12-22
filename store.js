@@ -86,15 +86,15 @@
   $('s-city').hidden = !p.city;
   $('s-city').lastElementChild.textContent = p.city || '';
   $('s-contacts').innerHTML = [
-    whats && `<md-filled-tonal-button href="${esc(whats)}" target="_blank"><md-icon slot="icon">chat</md-icon>WhatsApp</md-filled-tonal-button>`,
-    insta && `<md-filled-tonal-button href="${esc(insta)}" target="_blank"><md-icon slot="icon">photo_camera</md-icon>Instagram</md-filled-tonal-button>`,
+    whats && `<md-filled-tonal-button href="${esc(whats)}" target="_blank">${window.Brands.icon('whatsapp', { slot: 'icon' })}WhatsApp</md-filled-tonal-button>`,
+    insta && `<md-filled-tonal-button href="${esc(insta)}" target="_blank">${window.Brands.icon('instagram', { slot: 'icon' })}Instagram</md-filled-tonal-button>`,
   ].filter(Boolean).join('');
 
   // ── Rodapé: ação principal = falar com o vendedor ─────────────
   $('footer').hidden = !(whats || insta || canPix);
   $('btn-contact').hidden = !(whats || insta);
   $('btn-contact-label').textContent = whats ? 'Chamar no WhatsApp' : 'Abrir Instagram';
-  $('btn-contact-icon').textContent = whats ? 'chat' : 'photo_camera';
+  $('btn-contact').insertAdjacentHTML('afterbegin', window.Brands.icon(whats ? 'whatsapp' : 'instagram', { mono: true, slot: 'icon' }));
   $('btn-contact').addEventListener('click', () => window.open(whats || insta, '_blank', 'noopener'));
   $('btn-pix').hidden = !canPix;
   if (!(whats || insta)) $('btn-pix').classList.remove('app-footer__secondary');
@@ -158,8 +158,8 @@
         <md-text-button data-act="close">Fechar</md-text-button>
         ${canOnline && x.priceCents && !off && x.id ? '<md-filled-tonal-button data-act="online">Pagar online</md-filled-tonal-button>' : ''}
         ${canPix && x.priceCents && !off ? '<md-text-button data-act="pix">Pagar com PIX</md-text-button>' : ''}
-        ${whats ? `<md-filled-button data-act="order">${off ? 'Perguntar' : 'Pedir'}</md-filled-button>`
-          : insta ? '<md-filled-button data-act="insta">Instagram</md-filled-button>' : ''}
+        ${whats ? `<md-filled-button data-act="order">${window.Brands.icon('whatsapp', { mono: true, slot: 'icon' })}${off ? 'Perguntar' : 'Pedir'}</md-filled-button>`
+          : insta ? `<md-filled-button data-act="insta">${window.Brands.icon('instagram', { mono: true, slot: 'icon' })}Instagram</md-filled-button>` : ''}
       </div>`;
     document.body.appendChild(dlg);
     dlg.addEventListener('closed', () => dlg.remove());

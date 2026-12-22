@@ -59,7 +59,7 @@
           <p class="headline">${esc(profile.name)}</p>
           <p class="body muted" id="pv-username">${profile.username ? '@' + esc(profile.username) : ''}</p>
           ${profile.city ? `<span class="badge"><span class="icon icon--sm">location_on</span><span>${esc(profile.city)}</span></span>` : ''}
-          <div class="contact-row"><md-filled-tonal-button tabindex="-1"><md-icon slot="icon">chat</md-icon>WhatsApp</md-filled-tonal-button></div>
+          <div class="contact-row"><md-filled-tonal-button tabindex="-1">${window.Brands.icon('whatsapp', { slot: 'icon' })}WhatsApp</md-filled-tonal-button></div>
         </div>
         <div class="section__header"><span class="section__title">Catálogo</span></div>
         <div class="product-grid ${state.catalog !== 'grade' ? 'product-grid--' + state.catalog : ''}">

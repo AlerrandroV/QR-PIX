@@ -19,7 +19,7 @@
   // ── Recebedor ─────────────────────────────────────────────────
   function setCurrent(k) {
     current = k;
-    $('payee-initials').textContent = initials(k.name);
+    $('payee-initials').innerHTML = window.Brands.avatar(k.bank, { text: initials(k.name) });
     $('payee-name').textContent = k.name || 'Recebedor';
     $('payee-meta').textContent = [k.bank, `${KEY_TYPES[k.keyType]?.label || ''} ${k.key}`.trim()].filter(Boolean).join(' · ');
   }

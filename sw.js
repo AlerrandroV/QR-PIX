@@ -41,6 +41,7 @@ const PRECACHE_URLS = [
   './style.css',
   './ui.js',
   './pix-utils.js',
+  './brands.js',
   './key-form.js',
   './keys-list.js',
   './charge.js',
@@ -65,6 +66,27 @@ const PRECACHE_URLS = [
   './logo.svg',
   './qr-pix-icon.svg',
   './qr-pix-icon-192.png',
+  './icons/brands/google.svg',
+  './icons/brands/instagram.svg',
+  './icons/brands/instagram-mono.svg',
+  './icons/brands/pix.svg',
+  './icons/brands/pix-mono.svg',
+  './icons/brands/whatsapp.svg',
+  './icons/brands/whatsapp-mono.svg',
+  // Bancos mais usados; os demais entram no cache na primeira vez que aparecem
+  './icons/banks/bancodobrasil.svg',
+  './icons/banks/bradesco.svg',
+  './icons/banks/caixa.svg',
+  './icons/banks/itau.svg',
+  './icons/banks/santander.svg',
+  './icons/banks/nubank.svg',
+  './icons/banks/inter.svg',
+  './icons/banks/c6bank.svg',
+  './icons/banks/mercadopago.svg',
+  './icons/banks/picpay.svg',
+  './icons/banks/pagbank.svg',
+  './icons/banks/sicredi.svg',
+  './icons/banks/sicoob.svg',
 ];
 
 // ── INSTALL: pré-cacheia o shell do app ────────────────────────
@@ -112,6 +134,18 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Logos não mudam dentro de uma versão: cache primeiro, para não piscar
+  if (url.pathname.includes('/icons/')) {
+    event.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
+      const hit = await cache.match(event.request);
+      if (hit) return hit;
+      const res = await fetch(event.request);
+      if (res.ok) cache.put(event.request, res.clone());
+      return res;
+    }));
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)

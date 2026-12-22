@@ -32,10 +32,14 @@
 
   const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-  function searchBanks(q, limit = 6) {
+  function searchBanks(q, limit = 5) {
     const n = norm(q.trim());
     if (!n) return [];
-    return BANKS.filter((b) => norm(b).includes(n)).slice(0, limit);
+    // Primeiro quem combina pelo começo do nome ou por apelido ("bb", "roxinho"); depois, por trecho
+    const known = window.Brands ? window.Brands.names() : [];
+    const byAlias = window.Brands ? window.Brands.searchNames(q) : [];
+    const all = [...BANKS, ...known];
+    return [...new Set([...byAlias, ...all.filter((b) => norm(b).startsWith(n)), ...all.filter((b) => norm(b).includes(n))])].slice(0, limit);
   }
 
   function emailCompletions(value, limit = 5) {

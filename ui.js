@@ -343,7 +343,7 @@
       if (!items.length) { close(); return; }
       list.innerHTML = items.map((it, i) =>
         `<li class="list-item list-item--action" role="option" id="${listId}-${i}" aria-selected="false" data-i="${i}">
-           <span class="icon list-item__leading list-item__leading--plain" aria-hidden="true">${escapeHtml(it.icon || 'search')}</span>
+           <span class="list-item__leading list-item__leading--plain" aria-hidden="true">${it.html || `<span class="icon">${escapeHtml(it.icon || 'search')}</span>`}</span>
            <span class="list-item__content"><span class="list-item__headline">${escapeHtml(it.label)}</span></span>
          </li>`).join('');
       list.hidden = false;

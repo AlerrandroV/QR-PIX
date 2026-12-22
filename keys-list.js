@@ -53,7 +53,7 @@
         const on = k.id === selectedId;
         return `
           <div class="list-item list-item--action list-item--two-line${on ? ' is-selected' : ''}" data-id="${esc(k.id)}">
-            <span class="list-item__leading list-item__leading--primary list-item__leading--avatar" aria-hidden="true">${esc(initials(k.name))}</span>
+            <span class="list-item__leading list-item__leading--primary list-item__leading--avatar" aria-hidden="true">${window.Brands.avatar(k.bank, { text: initials(k.name) })}</span>
             <button class="list-item__content list-item__main" type="button"${on ? ' aria-current="true"' : ''}>
               <span class="list-item__headline">${esc(k.name)}</span>
               <span class="list-item__supporting">${[k.bank, `${KEY_TYPES[k.keyType]?.label || k.keyType} ${k.key}`].filter(Boolean).map(esc).join(' · ')}</span>
