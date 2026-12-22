@@ -26,7 +26,6 @@ service cloud.firestore {
     function isOwner(data) { return signedIn() && data.ownerUid == me(); }
 
     function str(v, max) { return v is string && v.size() <= max; }
-    function strOrNull(v, max) { return v == null || str(v, max); }
 
     // Imagem só como data URL embutido (o app gera JPEG). Nada de URL externa:
     // ela permitiria rastrear quem abre a loja (IP) ou carregar conteúdo de terceiros.
