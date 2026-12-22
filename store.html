@@ -8,6 +8,7 @@
   <title>Loja — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="store-theme.js"></script>
   <script src="data.js"></script>
   <script src="payments-config.js"></script>
@@ -82,11 +83,10 @@
 
   <div class="app-footer" id="footer" hidden>
     <md-outlined-button id="btn-pix" class="app-footer__secondary" hidden>
-      <md-icon slot="icon">qr_code_2</md-icon>
+      <span class="brand-icon brand-icon--mono" slot="icon" style="--brand:url(icons/brands/pix-mono.svg)" aria-hidden="true"></span>
       Pagar
     </md-outlined-button>
     <md-filled-button id="btn-contact" hidden>
-      <md-icon slot="icon" id="btn-contact-icon">chat</md-icon>
       <span id="btn-contact-label">Chamar no WhatsApp</span>
     </md-filled-button>
   </div>

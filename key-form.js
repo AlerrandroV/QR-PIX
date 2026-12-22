@@ -8,6 +8,7 @@
   'use strict';
   const { KEY_TYPES, searchBanks, emailCompletions } = window.PixUtils;
   const UI = window.QrUI;
+  const Brands = window.Brands;
 
   /**
    * @param {{chips:HTMLElement, field:HTMLElement, status:HTMLElement,
@@ -108,10 +109,25 @@
   function bankAutocomplete(field, onChange) {
     UI.attachSuggestions(
       field,
-      (v) => searchBanks(v).filter((b) => b !== v).map((b) => ({ label: b, value: b, icon: 'account_balance' })),
-      (it) => { field.value = it.value; onChange && onChange(); }
+      (v) => searchBanks(v).filter((b) => b !== v).map((b) => ({ label: b, value: b, html: Brands.avatar(b, { icon: 'account_balance' }) })),
+      (it) => { field.value = it.value; syncLogo(); onChange && onChange(); }
     );
-    field.addEventListener('input', () => onChange && onChange());
+    // O ícone do campo vira o logo assim que o banco é reconhecido
+    const plain = field.querySelector('[slot="leading-icon"]');
+    let lead = plain;
+    function syncLogo() {
+      const id = Brands.bank(field.value);
+      if (!plain || (lead.dataset?.bank || '') === id) return;
+      let next = plain;
+      if (id) {
+        next = Object.assign(document.createElement('span'), { slot: 'leading-icon', className: 'bank-lead', innerHTML: Brands.avatar(field.value, { icon: 'account_balance' }) });
+        next.dataset.bank = id;
+      }
+      lead.replaceWith(next);
+      lead = next;
+    }
+    field.addEventListener('input', () => { syncLogo(); onChange && onChange(); });
+    return { syncLogo };
   }
 
   /**

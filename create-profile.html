@@ -10,6 +10,7 @@
   <title>Criar loja — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="data.js"></script>
   <script src="key-form.js"></script>
   <script src="profile-form.js"></script>
@@ -109,10 +110,10 @@
           <div class="section__header"><h2 class="section__title" id="s2-contact">Onde o cliente fala com você</h2></div>
           <div class="card form">
             <md-outlined-text-field id="field-whatsapp" label="WhatsApp" type="tel" inputmode="tel" placeholder="(00) 00000-0000">
-              <md-icon slot="leading-icon">chat</md-icon>
+              <span class="brand-icon" slot="leading-icon" style="--brand:url(icons/brands/whatsapp.svg)" aria-hidden="true"></span>
             </md-outlined-text-field>
             <md-outlined-text-field id="field-instagram" label="Instagram" prefix-text="@" autocomplete="off">
-              <md-icon slot="leading-icon">photo_camera</md-icon>
+              <span class="brand-icon" slot="leading-icon" style="--brand:url(icons/brands/instagram.svg)" aria-hidden="true"></span>
             </md-outlined-text-field>
           </div>
         </section>
@@ -162,7 +163,7 @@
             <md-switch id="chk-publish" aria-label="Publicar loja agora"></md-switch>
           </label>
           <label class="list-item list-item--action list-item--two-line" id="pix-row">
-            <span class="list-item__leading"><span class="icon">qr_code_2</span></span>
+            <span class="list-item__leading"><span class="brand-icon" style="--brand:url(icons/brands/pix.svg)" aria-hidden="true"></span></span>
             <span class="list-item__content">
               <span class="list-item__headline">Aceitar PIX na loja</span>
               <span class="list-item__supporting list-item__supporting--wrap">Mostra sua chave PIX a quem visitar a loja, com o botão “Pagar com PIX”. Se for CPF, telefone ou e-mail, ela ficará pública: prefira uma chave aleatória.</span>

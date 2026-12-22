@@ -10,6 +10,7 @@
   <title>Pagar online — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="store-theme.js"></script>
   <script src="data.js"></script>
   <script src="payments-config.js"></script>
@@ -64,7 +65,7 @@
         </section>
 
         <section class="section" aria-labelledby="h-copy">
-          <div class="section__header"><h2 class="section__title" id="h-copy">Pix Copia e Cola</h2></div>
+          <div class="section__header"><h2 class="section__title section__title--brand" id="h-copy"><span class="brand-icon" style="--brand:url(icons/brands/pix.svg)" aria-hidden="true"></span>Pix Copia e Cola</h2></div>
           <div class="card">
             <p class="code" id="pay-code"></p>
             <div class="card__actions">
@@ -95,7 +96,7 @@
 
   <div class="app-footer" id="footer" hidden>
     <md-filled-button id="btn-generate">
-      <md-icon slot="icon">qr_code_2</md-icon>
+      <span class="brand-icon brand-icon--mono" slot="icon" style="--brand:url(icons/brands/pix-mono.svg)" aria-hidden="true"></span>
       Gerar PIX
     </md-filled-button>
   </div>

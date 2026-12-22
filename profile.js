@@ -168,6 +168,7 @@
     $('p-key-type').textContent = 'Chave PIX · ' + (KEY_TYPES[p.keyType]?.label || '');
     $('p-key').textContent = p.pixKey || '—';
     $('p-bank').textContent = p.bank || '';
+    $('p-key-icon').innerHTML = window.Brands.avatar(p.bank) || window.Brands.icon('pix');
   }
 
   async function publishNow() {

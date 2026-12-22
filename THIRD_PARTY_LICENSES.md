@@ -35,6 +35,47 @@ SOFTWARE.
 
 ---
 
+## Logos de bancos e marcas (`icons/`)
+
+Origem de cada arquivo em `icons/LEIAME.md`. Simple Icons e gilbarbara/logos são CC0-1.0 (domínio público).
+
+react-bancos 0.11.0 (`icons/banks/`):
+
+```
+MIT License
+
+Copyright (c) 2026 Henrique Zolini
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Nota sobre marcas: os logotipos dos bancos incluídos neste repositório são
+marcas registradas de seus respectivos titulares e são disponibilizados
+exclusivamente para fins de identificação das instituições. A licença MIT
+acima aplica-se ao código deste projeto, não às marcas de terceiros.
+```
+
+skill-icons (`icons/brands/instagram.svg`): MIT, Copyright (c) tandpfun — https://github.com/tandpfun/skill-icons — com o mesmo texto de permissão MIT acima.
+
+---
+
 ## Componentes carregados de servidores externos (não redistribuídos neste repositório)
 
 | Componente | Licença | Copyright / origem |
@@ -52,4 +93,4 @@ O texto da licença Apache-2.0 está em https://www.apache.org/licenses/LICENSE-
 
 ## Marcas
 
-PIX é marca registrada do Banco Central do Brasil. WhatsApp e Instagram são marcas da Meta Platforms, Inc. Google, Firebase, Android e Material Design são marcas da Google LLC. O QR PIX é um projeto independente e não tem vínculo com essas empresas; os nomes são usados apenas para identificar os serviços com os quais o app interage.
+PIX é marca registrada do Banco Central do Brasil. WhatsApp e Instagram são marcas da Meta Platforms, Inc. Google, Firebase, Android e Material Design são marcas da Google LLC. O QR PIX é um projeto independente e não tem vínculo com essas empresas; os logos e nomes das instituições financeiras pertencem às respectivas empresas; nomes e logos são usados apenas para identificar os serviços com os quais o app interage.

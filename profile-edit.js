@@ -30,7 +30,7 @@
     chips: $('key-types'), field: $('f-key'), status: $('key-status'),
     initialType: profile.keyType, initialValue: profile.pixKey,
   });
-  window.KeyForm.bankAutocomplete(f.bank);
+  const bankField = window.KeyForm.bankAutocomplete(f.bank);
 
   function updateLinkPreview() {
     const u = username.value();
@@ -53,6 +53,7 @@
   f.instagram.value = D.instagramHandle(profile.instagram);
   f.username.value = profile.username || '';
   f.bank.value = profile.bank || '';
+  bankField.syncLogo();
   avatar.set(profile.avatarDataUrl);
   $('btn-avatar-remove').hidden = !profile.avatarDataUrl;
   updateLinkPreview();

@@ -10,6 +10,7 @@
   <title>Loja — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="brands.js"></script>
   <script src="store-theme.js"></script>
   <script src="data.js"></script>
   <script src="payments-config.js"></script>
@@ -44,7 +45,7 @@
         <div class="card card--list" style="margin-top:var(--space-5)">
           <div class="list-item"><span class="list-item__leading"><span class="icon">add_a_photo</span></span><span class="list-item__content"><span class="list-item__headline list-item__headline--wrap">Cadastre seus produtos</span></span></div>
           <div class="list-item"><span class="list-item__leading"><span class="icon">link</span></span><span class="list-item__content"><span class="list-item__headline list-item__headline--wrap">Compartilhe o link da loja</span></span></div>
-          <div class="list-item"><span class="list-item__leading"><span class="icon">chat</span></span><span class="list-item__content"><span class="list-item__headline list-item__headline--wrap">Receba os pedidos na conversa</span></span></div>
+          <div class="list-item"><span class="list-item__leading"><span class="brand-icon" style="--brand:url(icons/brands/whatsapp.svg)" aria-hidden="true"></span></span><span class="list-item__content"><span class="list-item__headline list-item__headline--wrap">Receba os pedidos na conversa</span></span></div>
         </div>
         <p class="section__hint" style="margin-top:var(--space-4)">Já tem uma loja em outro aparelho? <a href="settings.html">Entre na sua conta</a> para recuperá-la.</p>
       </section>
@@ -94,7 +95,7 @@
         <div class="section__header"><h2 class="section__title" id="h-pix">Pagamento na loja</h2></div>
         <div class="card card--list">
           <label class="list-item list-item--action list-item--two-line">
-            <span class="list-item__leading"><span class="icon">qr_code_2</span></span>
+            <span class="list-item__leading"><span class="brand-icon" style="--brand:url(icons/brands/pix.svg)" aria-hidden="true"></span></span>
             <span class="list-item__content">
               <span class="list-item__headline">Aceitar PIX na loja</span>
               <span class="list-item__supporting list-item__supporting--wrap">Mostra sua chave PIX aos visitantes, com o botão “Pagar com PIX”</span>
@@ -102,7 +103,7 @@
             <md-switch id="pix-switch" aria-label="Aceitar PIX na loja"></md-switch>
           </label>
           <div class="list-item list-item--two-line">
-            <span class="list-item__leading"><span class="icon">key</span></span>
+            <span class="list-item__leading" id="p-key-icon"></span>
             <span class="list-item__content">
               <span class="list-item__overline" id="p-key-type">Chave PIX</span>
               <span class="list-item__headline list-item__headline--wrap selectable" id="p-key">—</span>
@@ -116,7 +117,7 @@
         <div class="section__header"><h2 class="section__title" id="h-pay">Pagamentos online</h2><span class="badge">Novo</span></div>
         <div class="card card--list">
           <div class="list-item list-item--two-line">
-            <span class="list-item__leading"><span class="icon">account_balance_wallet</span></span>
+            <span class="list-item__leading"><img class="bank-logo" src="icons/banks/mercadopago.svg" alt="" /></span>
             <span class="list-item__content">
               <span class="list-item__headline">Mercado Pago</span>
               <span class="list-item__supporting list-item__supporting--wrap" id="pay-mp-text"></span>
