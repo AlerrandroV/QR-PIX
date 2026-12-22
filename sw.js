@@ -55,6 +55,8 @@ const PRECACHE_URLS = [
   './settings.js',
   './generate-qr-pix.js',
   './qr-customize.js',
+  './qr-styles.js',
+  './color-picker.js',
   './create-profile.js',
   './pix-payload.js',
   './qr-code-styling.js',

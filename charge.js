@@ -7,7 +7,7 @@
 ================================================================= */
 (function () {
   'use strict';
-  const { keys, tx, KEY_TYPES, formatCents, initials } = window.PixUtils;
+  const { keys, tx, qrSettings, KEY_TYPES, formatCents, initials } = window.PixUtils;
   const $ = (id) => document.getElementById(id);
   const MAX_DIGITS = 10;
 
@@ -81,6 +81,7 @@
     current = null;
     if (next) setCurrent(next);
     $('charge').hidden = !next;
+    $('style-mini').innerHTML = window.QrStyles.miniSvg(qrSettings.load());
     $('welcome').hidden = !!next;
     $('btn-main-label').textContent = next ? 'Gerar QR Code' : 'Salvar e cobrar';
     $('btn-main').disabled = !next && !welcomeForm?.isValid();
@@ -96,7 +97,10 @@
   // Voltando do QR Code, o valor continua ali para corrigir; uma cobrança nova começa do zero
   const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   const last = tx.get();
-  if (fromLink?.value) digits = String(fromLink.value);
+  const draft = back ? history.state?.draft : null;      // foi ao editor de estilo e voltou
+  $('style-link').addEventListener('click', () => history.replaceState({ draft: { digits, id: current?.id } }, ''));
+  if (draft) { digits = String(draft.digits); current = { id: draft.id }; }
+  else if (fromLink?.value) digits = String(fromLink.value);
   else if (back && last.value) digits = String(last.value).slice(0, MAX_DIGITS);
 
   show();

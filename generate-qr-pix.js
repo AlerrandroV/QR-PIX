@@ -40,15 +40,63 @@
     `QR Code PIX para ${t.name}${t.value ? ', valor ' + formatCurrency(t.value) : ', valor livre'}. O mesmo código, em texto, está na seção Pix Copia e Cola logo abaixo.`);
 
   // ── QR Code ───────────────────────────────────────────────────
-  const cfg = qrSettings.load();
+  let cfg = qrSettings.load();
   const frame = $('qr-output');
   const qrSize = Math.max(200, Math.min(340, window.innerWidth - 48, Math.floor(window.innerHeight * 0.44)));
   frame.style.setProperty('--qr-size', qrSize + 'px');
   // Canvas em 2× a área visível: nítido em telas de alta densidade
-  new QRCodeStyling(buildQrOptions(cfg, { data: payload, size: qrSize * 2, type: 'canvas' })).append(frame);
+  const screenQr = () => buildQrOptions(cfg, { data: payload, size: qrSize * 2, type: 'canvas' });
+  const qr = new QRCodeStyling(screenQr());
+  qr.append(frame);
 
   const fileQr = (size) => new QRCodeStyling(buildQrOptions(cfg, { data: payload, size, type: 'canvas' }));
   const fileName = 'qrpix-' + (t.name || 'cobranca').toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-');
+
+  // ── Estilo: um toque muda o QR desta cobrança e das próximas ───
+  const S = window.QrStyles;
+  let told = false;
+  function renderStyles() {
+    const mine = S.mine();
+    const selected = S.matchModel(cfg) || 'mine';
+    const tile = (id, label, style) => `
+      <label class="choice">
+        <input type="radio" name="style" autocomplete="off" value="${id}" aria-label="${UI.escapeHtml(label)}" ${id === selected ? 'checked' : ''} />
+        <span class="choice__body" aria-hidden="true">${S.miniSvg(style)}<span>${UI.escapeHtml(label)}</span></span>
+      </label>`;
+    const tiles = Object.entries(S.MODELS).map(([id, m]) => tile(id, m.label, m.style));
+    if (!cfg.logoDataUrl) {
+      tiles.splice(1, 0, `
+        <a class="choice" href="qr-customize.html?c=1#sec-logo" aria-label="Colocar sua logo">
+          <span class="choice__body" aria-hidden="true"><span class="choice__add"><span class="icon">add_photo_alternate</span></span><span>Sua logo</span></span>
+        </a>`);
+    }
+    if (mine) tiles.unshift(tile('mine', 'Seu estilo', mine));
+    $('style-shelf').innerHTML = tiles.join('');
+  }
+  if (!t.store) {
+    S.rememberMine(cfg);
+    renderStyles();
+    $('styles').hidden = false;
+    const shelf = $('style-shelf');
+    const checked = shelf.querySelector('input:checked')?.parentElement;
+    if (checked) shelf.scrollLeft = checked.offsetLeft - shelf.offsetLeft - 80;
+    shelf.addEventListener('change', (e) => {
+      const style = e.target.value === 'mine' ? S.mine() : S.MODELS[e.target.value].style;
+      cfg = { ...cfg, ...style };
+      qr.update(screenQr());
+      let saved = true;
+      try { qrSettings.save(cfg); } catch { saved = false; }
+      if (!told || !saved) UI.snackbar(saved ? 'Estilo salvo para as próximas cobranças' : 'Estilo usado só nesta cobrança: sem espaço no aparelho');
+      told = true;
+    });
+    // Voltando do editor com a página ainda na memória do navegador
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      cfg = qrSettings.load();
+      qr.update(screenQr());
+      renderStyles();
+    });
+  }
 
   // ── Copiar ────────────────────────────────────────────────────
   async function copy() {

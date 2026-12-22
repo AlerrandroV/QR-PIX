@@ -12,6 +12,7 @@
   <script src="pix-utils.js"></script>
   <script src="pix-payload.js"></script>
   <script src="qr-code-styling.js"></script>
+  <script src="qr-styles.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono&display=swap" />
@@ -43,6 +44,15 @@
         </div>
         <div class="qr-frame" id="qr-output" role="img" aria-label="QR Code PIX. O mesmo código, em texto, está na seção Pix Copia e Cola logo abaixo."></div>
         <p class="body muted">Aponte a câmera pelo app do banco</p>
+      </section>
+
+      <!-- Estilo do QR: só para quem cobra (escondido para clientes de uma loja) -->
+      <section class="section" id="styles" aria-labelledby="sec-style" hidden>
+        <div class="section__header">
+          <h2 class="section__title" id="sec-style">Estilo do QR Code</h2>
+          <md-text-button href="qr-customize.html?c=1">Personalizar</md-text-button>
+        </div>
+        <div class="shelf shelf--models shelf--mini" id="style-shelf" role="group" aria-labelledby="sec-style"></div>
       </section>
 
       <section class="section" aria-labelledby="sec-copy">

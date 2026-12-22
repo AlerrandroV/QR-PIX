@@ -10,7 +10,10 @@
   <title>Estilo do QR Code — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="pix-payload.js"></script>
   <script src="qr-code-styling.js"></script>
+  <script src="qr-styles.js"></script>
+  <script src="color-picker.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono&display=swap" />
@@ -39,86 +42,50 @@
         <div class="qr-frame" id="qr-canvas" role="img" aria-label="Pré-visualização do QR Code com o estilo escolhido"></div>
       </div>
 
-      <!-- Pontos -->
-      <section class="section" aria-labelledby="sec-dots">
-        <div class="section__header"><h2 class="section__title" id="sec-dots">Pontos</h2></div>
-        <div class="card card--list">
-          <div class="list-item">
-            <md-chip-set class="chips" data-option="dotsType" aria-label="Estilo dos pontos">
-              <md-filter-chip data-value="square" label="Quadrado"></md-filter-chip>
-              <md-filter-chip data-value="rounded" label="Arredondado"></md-filter-chip>
-              <md-filter-chip data-value="dots" label="Círculos"></md-filter-chip>
-              <md-filter-chip data-value="classy" label="Elegante"></md-filter-chip>
-              <md-filter-chip data-value="classy-rounded" label="Elegante +"></md-filter-chip>
-              <md-filter-chip data-value="extra-rounded" label="Extra redondo"></md-filter-chip>
-            </md-chip-set>
-          </div>
-          <label class="list-item">
-            <span class="list-item__content"><span class="list-item__headline">Cor dos pontos</span></span>
-            <span class="swatch"><input type="color" data-option="dotsColor" aria-label="Cor dos pontos" /></span>
-          </label>
-        </div>
+      <section class="banner" id="contrast" role="status" hidden>
+        <span class="icon">warning</span>
+        <span class="body grow-text" id="contrast-text"></span>
+        <md-text-button id="btn-fix">Corrigir</md-text-button>
       </section>
 
-      <!-- Cantos -->
-      <section class="section" aria-labelledby="sec-corners">
-        <div class="section__header"><h2 class="section__title" id="sec-corners">Cantos</h2></div>
-        <div class="card card--list">
-          <div class="list-item">
-            <span class="list-item__content">
-              <span class="list-item__overline">Moldura</span>
-              <md-chip-set class="chips" data-option="cornerSqType" aria-label="Estilo da moldura dos cantos" style="margin-top:8px">
-                <md-filter-chip data-value="" label="Padrão"></md-filter-chip>
-                <md-filter-chip data-value="square" label="Quadrado"></md-filter-chip>
-                <md-filter-chip data-value="dot" label="Círculo"></md-filter-chip>
-                <md-filter-chip data-value="extra-rounded" label="Arredondado"></md-filter-chip>
-              </md-chip-set>
-            </span>
-          </div>
-          <label class="list-item">
-            <span class="list-item__content"><span class="list-item__headline">Cor da moldura</span></span>
-            <span class="swatch"><input type="color" data-option="cornerSqColor" aria-label="Cor da moldura" /></span>
-          </label>
-          <div class="list-item">
-            <span class="list-item__content">
-              <span class="list-item__overline">Centro</span>
-              <md-chip-set class="chips" data-option="cornerDotType" aria-label="Estilo do centro dos cantos" style="margin-top:8px">
-                <md-filter-chip data-value="" label="Padrão"></md-filter-chip>
-                <md-filter-chip data-value="square" label="Quadrado"></md-filter-chip>
-                <md-filter-chip data-value="dot" label="Círculo"></md-filter-chip>
-              </md-chip-set>
-            </span>
-          </div>
-          <label class="list-item">
-            <span class="list-item__content"><span class="list-item__headline">Cor do centro</span></span>
-            <span class="swatch"><input type="color" data-option="cornerDotColor" aria-label="Cor do centro" /></span>
-          </label>
-        </div>
+      <!-- Modelos -->
+      <section class="section" aria-labelledby="sec-models">
+        <div class="section__header"><h2 class="section__title" id="sec-models">Modelos prontos</h2></div>
+        <div class="shelf shelf--models" id="opt-model" role="radiogroup" aria-labelledby="sec-models"></div>
       </section>
 
-      <!-- Fundo e margem -->
-      <section class="section" aria-labelledby="sec-bg">
-        <div class="section__header"><h2 class="section__title" id="sec-bg">Fundo</h2></div>
+      <!-- Cores -->
+      <section class="section" aria-labelledby="sec-colors">
+        <div class="section__header"><h2 class="section__title" id="sec-colors">Cores</h2></div>
         <div class="card card--list">
-          <label class="list-item">
-            <span class="list-item__content"><span class="list-item__headline">Cor de fundo</span></span>
-            <span class="swatch"><input type="color" data-option="bgColor" aria-label="Cor de fundo" /></span>
+          <button class="list-item list-item--action color-row" type="button" data-color="main">
+            <span class="list-item__content"><span class="list-item__headline" id="main-color-label">Cor do QR Code</span></span>
+            <span class="color-chip" aria-hidden="true"></span>
+          </button>
+          <button class="list-item list-item--action color-row" type="button" data-color="bgColor">
+            <span class="list-item__content"><span class="list-item__headline">Fundo</span></span>
+            <span class="color-chip" aria-hidden="true"></span>
+          </button>
+          <label class="list-item list-item--action">
+            <span class="list-item__content"><span class="list-item__headline">Cantos com outra cor</span></span>
+            <md-switch id="split-switch" aria-label="Cantos com outra cor"></md-switch>
           </label>
-          <div class="list-item">
-            <span class="list-item__content">
-              <span class="slider-row__head">
-                <span class="list-item__headline">Margem</span>
-                <span class="list-item__trailing" data-display="margin"></span>
-              </span>
-              <md-slider data-option="margin" min="0" max="40" step="2" aria-label="Margem"></md-slider>
-            </span>
+          <div id="split-colors" hidden>
+          <button class="list-item list-item--action color-row" type="button" data-color="cornerSqColor">
+            <span class="list-item__content"><span class="list-item__headline">Moldura do canto</span></span>
+            <span class="color-chip" aria-hidden="true"></span>
+          </button>
+          <button class="list-item list-item--action color-row" type="button" data-color="cornerDotColor">
+            <span class="list-item__content"><span class="list-item__headline">Centro do canto</span></span>
+            <span class="color-chip" aria-hidden="true"></span>
+          </button>
           </div>
         </div>
       </section>
 
       <!-- Logo -->
       <section class="section" aria-labelledby="sec-logo">
-        <div class="section__header"><h2 class="section__title" id="sec-logo">Logo central</h2></div>
+        <div class="section__header"><h2 class="section__title" id="sec-logo">Sua logo</h2></div>
         <div class="card card--list">
           <div class="list-item list-item--two-line">
             <span class="upload__preview upload__preview--square" id="logo-preview" style="width:56px;height:56px">
@@ -126,7 +93,7 @@
             </span>
             <span class="list-item__content">
               <span class="list-item__headline" id="logo-name">Nenhuma imagem</span>
-              <span class="list-item__supporting">PNG, JPG ou SVG</span>
+              <span class="list-item__supporting">Aparece no meio do QR Code</span>
             </span>
             <span class="list-item__trailing">
               <md-icon-button id="btn-clear-logo" aria-label="Remover logo" hidden><md-icon>delete</md-icon></md-icon-button>
@@ -155,22 +122,48 @@
         </div>
       </section>
 
-      <!-- Correção de erro -->
-      <section class="section" aria-labelledby="sec-ecc">
-        <div class="section__header"><h2 class="section__title" id="sec-ecc">Correção de erro</h2></div>
-        <div class="card card--list">
-          <div class="list-item list-item--two-line">
-            <span class="list-item__content">
-              <span class="slider-row__head">
-                <span class="list-item__headline" id="ecc-title">Baixa (L)</span>
-                <span class="badge badge--primary" id="ecc-badge">7%</span>
-              </span>
-              <md-slider data-option="eccLevel" min="0" max="3" step="1" ticks aria-label="Nível de correção de erro"></md-slider>
-            </span>
-          </div>
-        </div>
-        <p class="section__hint">Níveis mais altos deixam o QR mais denso, mas ele continua legível mesmo com logo grande.</p>
+      <!-- Formatos -->
+      <section class="section" aria-labelledby="sec-dots">
+        <div class="section__header"><h2 class="section__title" id="sec-dots">Formato dos pontos</h2></div>
+        <div class="choice-grid choice-grid--shapes" id="opt-dotsType" role="radiogroup" aria-labelledby="sec-dots"></div>
       </section>
+      <section class="section" aria-labelledby="sec-corners">
+        <div class="section__header"><h2 class="section__title" id="sec-corners">Moldura dos cantos</h2></div>
+        <div class="choice-grid choice-grid--shapes choice-grid--four" id="opt-cornerSqType" role="radiogroup" aria-labelledby="sec-corners"></div>
+      </section>
+      <section class="section" aria-labelledby="sec-centers">
+        <div class="section__header"><h2 class="section__title" id="sec-centers">Centro dos cantos</h2></div>
+        <div class="choice-grid choice-grid--shapes" id="opt-cornerDotType" role="radiogroup" aria-labelledby="sec-centers"></div>
+      </section>
+
+      <!-- Avançado -->
+      <div class="card card--list">
+        <div class="expand">
+          <div class="list-item list-item--action list-item--two-line" role="button" tabindex="0">
+            <span class="list-item__leading"><span class="icon">tune</span></span>
+            <span class="list-item__content">
+              <span class="list-item__headline">Ajustes avançados</span>
+              <span class="list-item__supporting">Margem e resistência</span>
+            </span>
+            <span class="list-item__trailing"><span class="icon">expand_more</span></span>
+          </div>
+          <div class="expand__panel"><div>
+            <div class="list-item">
+              <span class="list-item__content">
+                <span class="slider-row__head"><span class="list-item__headline">Margem</span><span class="list-item__trailing" data-display="margin"></span></span>
+                <md-slider data-option="margin" min="0" max="40" step="2" aria-label="Margem"></md-slider>
+              </span>
+            </div>
+            <div class="list-item">
+              <span class="list-item__content">
+                <span class="slider-row__head"><span class="list-item__headline">Resistência</span><span class="list-item__trailing" data-display="eccLevel"></span></span>
+                <md-slider data-option="eccLevel" min="0" max="3" step="1" ticks aria-label="Resistência a riscos e sujeira"></md-slider>
+                <span class="list-item__supporting list-item__supporting--wrap">Mais resistência ajuda quando o código é impresso ou tem logo, mas deixa os pontos menores.</span>
+              </span>
+            </div>
+          </div></div>
+        </div>
+      </div>
 
     </div>
   </main>

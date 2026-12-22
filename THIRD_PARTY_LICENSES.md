@@ -6,7 +6,7 @@ O QR PIX (código sob licença MIT, veja `LICENSE`) usa os componentes abaixo. C
 
 ## qr-code-styling — MIT
 
-Arquivo redistribuído neste repositório: `qr-code-styling.js` (a versão exata do arquivo não está registrada; o texto abaixo é o da licença publicada pelo projeto no pacote npm `qr-code-styling@1.9.2`).
+Arquivo redistribuído neste repositório: `qr-code-styling.js` (a versão exata do arquivo não está registrada; o texto abaixo é o da licença publicada pelo projeto no pacote npm `qr-code-styling@1.9.2`). O arquivo tem uma pequena modificação do QR-PIX, descrita no próprio cabeçalho (um `moveTo` antes dos arcos, no desenho em canvas).
 Projeto: https://github.com/kozakdenys/qr-code-styling
 
 ```

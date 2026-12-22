@@ -10,6 +10,7 @@
   <title>Cobrar — QR PIX</title>
   <script src="ui.js"></script>
   <script src="pix-utils.js"></script>
+  <script src="qr-styles.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="qr-pix-icon-192.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono&display=swap" />
@@ -54,6 +55,10 @@
           <span class="amount__value" id="amount-value">0,00</span>
         </div>
         <p class="section__hint center" id="amount-hint">Sem valor, o cliente digita quanto vai pagar.</p>
+        <a class="style-pill" id="style-link" href="qr-customize.html">
+          <span class="style-pill__mini" id="style-mini" aria-hidden="true"></span>
+          Personalizar QR Code
+        </a>
       </section>
 
       <section class="numpad" aria-label="Teclado numérico">
