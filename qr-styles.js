@@ -39,6 +39,21 @@
     return Object.keys(MODELS).find((id) => Object.entries(MODELS[id].style).every(([k, v]) => val(k) === v)) || '';
   }
 
+  // Último estilo próprio (fora dos modelos): fica guardado para dar para voltar a ele
+  const MINE = 'pixkey_qr_mine';
+  const LOOK = Object.keys(MODELS.classico.style);
+  const look = (cfg) => Object.fromEntries(LOOK.map((k) => [k, cfg[k]]));
+  function rememberMine(cfg) {
+    if (matchModel(cfg)) return;
+    try { localStorage.setItem(MINE, JSON.stringify(look(cfg))); } catch {}
+  }
+  function mine() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MINE));
+      return raw ? look(root.PixUtils.qrSettings.sanitize(raw)) : null;
+    } catch { return null; }
+  }
+
   // ── Desenho ───────────────────────────────────────────────────
   // Quadrado 1×1 em (x,y) com raios por canto: superior-esq., superior-dir., inferior-dir., inferior-esq.
   function cell(x, y, [a, b, c, d]) {
@@ -148,7 +163,7 @@
     return out;
   }
 
-  const api = { DOTS, CORNERS, CENTERS, MODELS, matchModel, dotsSvg, cornerSvg, centerSvg, miniSvg, contrast, readability, fixColors };
+  const api = { DOTS, CORNERS, CENTERS, MODELS, matchModel, rememberMine, mine, dotsSvg, cornerSvg, centerSvg, miniSvg, contrast, readability, fixColors };
   root.QrStyles = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

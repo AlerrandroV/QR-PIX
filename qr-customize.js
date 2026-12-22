@@ -29,11 +29,17 @@
   const isDirty = () => JSON.stringify(current) !== JSON.stringify(saved);
 
   // ── Preview ───────────────────────────────────────────────────
-  const preview = new QRCodeStyling(buildQrOptions(current, { data: 'https://qrpix.site', size: 336, type: 'canvas' }));
+  // Vindo de uma cobrança (?c=1), a prévia é o QR dela e salvar volta para lá
+  const { tx } = window.PixUtils;
+  const charge = new URLSearchParams(location.search).has('c') ? tx.get() : {};
+  const data = charge.key
+    ? window.PixPayload.generatePixPayload({ ...charge, city: charge.city || 'BRASILIA', value: charge.value || 0 })
+    : 'https://qrpix.site';
+  const preview = new QRCodeStyling(buildQrOptions(current, { data, size: 336, type: 'canvas' }));
   preview.append($('qr-canvas'));
 
   function refresh() {
-    preview.update(buildQrOptions(current, { data: 'https://qrpix.site', size: 336, type: 'canvas' }));
+    preview.update(buildQrOptions(current, { data, size: 336, type: 'canvas' }));
     $('btn-save').disabled = !isDirty();
     const state = S.readability(current);
     $('contrast').hidden = state === 'ok';
@@ -77,7 +83,7 @@
   // ── Bind controles ────────────────────────────────────────────
   const tile = (name, id, label, drawing) => `
     <label class="choice">
-      <input type="radio" name="${name}" value="${id}" aria-label="${esc(label)}" />
+      <input type="radio" name="${name}" autocomplete="off" value="${id}" aria-label="${esc(label)}" />
       <span class="choice__body" aria-hidden="true">${drawing}<span>${esc(label)}</span></span>
     </label>`;
 
@@ -166,6 +172,7 @@
   function save() {
     try {
       qrSettings.save(current);
+      S.rememberMine(current);
       saved = { ...current };
       refresh();
       UI.snackbar('Estilo salvo');
@@ -184,7 +191,7 @@
       });
       if (!ok) return;
     }
-    save();
+    if (save() && charge.key) UI.goBack('generate-qr-pix.html');
   });
 
   $('btn-reset').addEventListener('click', async () => {

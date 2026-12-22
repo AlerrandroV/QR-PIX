@@ -1115,6 +1115,7 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
   .charge .amount-area { min-height: 56px; }
   .charge .payee { min-height: 56px; padding-block: var(--space-1); }
   .charge #amount-hint { display: none; }
+  .charge .style-pill { margin-top: 0; min-height: 40px; padding-block: 3px; }
   .charge .amount__value { font-size: 40px; }
 }
 
@@ -1417,6 +1418,30 @@ md-dialog [slot="content"] { color: var(--md-sys-color-on-surface-variant); }
 .color-chip { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--shape-full); border: 1px solid var(--md-sys-color-outline); }
 .banner .grow-text { flex: 1; }
 .banner md-text-button { --md-text-button-label-text-color: currentColor; flex-shrink: 0; margin-block: -6px; }
+
+/* Versão compacta, embaixo do QR da cobrança */
+.shelf--mini .choice { width: 80px; color: inherit; text-decoration: none; }
+.shelf--mini .choice__body { padding: 6px; gap: var(--space-1); font-size: 12px; }
+.shelf--mini a .choice__body { border-color: var(--md-sys-color-outline-variant); }
+.choice__add { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--shape-sm); border: 1px dashed var(--md-sys-color-outline); color: var(--md-sys-color-primary); }
+a.choice:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: var(--shape-md); }
+
+/* Atalho na tela Cobrar, com a miniatura do estilo em uso */
+.style-pill {
+  align-self: center;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 44px; margin-top: var(--space-2);
+  padding: 6px var(--space-4) 6px 6px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--shape-md);
+  color: var(--md-sys-color-primary);
+  font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.style-pill:hover { background: var(--md-sys-color-surface-container-low); }
+.style-pill:active { background: var(--md-sys-color-surface-container); }
+.style-pill:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.style-pill__mini { width: 32px; height: 32px; border-radius: 6px; overflow: hidden; }
+.style-pill__mini svg { display: block; }
 
 /* ---- Seletor de cores ---- */
 .sheet--color { max-height: 62dvh; box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant); }
