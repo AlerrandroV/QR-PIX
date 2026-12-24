@@ -55,7 +55,10 @@ export function makeMp() {
   mp.handle = async (url, init = {}) => {
     const u = new URL(url);
     const method = init.method || 'GET';
-    const body = init.body ? JSON.parse(init.body) : null;
+    // O /oauth/token do Mercado Pago recebe formulário; o resto da API recebe JSON.
+    const isForm = new Headers(init.headers).get('content-type') === 'application/x-www-form-urlencoded';
+    if (method === 'POST' && isForm !== (u.pathname === '/oauth/token')) return new Response('{"message":"unsupported content type"}', { status: 415 });
+    const body = !init.body ? null : isForm ? Object.fromEntries(new URLSearchParams(init.body)) : JSON.parse(init.body);
     mp.calls.push({ method, path: u.pathname, headers: init.headers || {}, body });
     const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
     if (u.pathname === '/oauth/token' && method === 'POST') {
