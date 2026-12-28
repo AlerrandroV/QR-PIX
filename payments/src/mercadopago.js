@@ -35,19 +35,20 @@ async function call(fetchFn, url, init, label) {
 }
 
 const json = { 'Content-Type': 'application/json', Accept: 'application/json' };
+const form = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }; // só /oauth/token
 
 export async function exchangeCode({ fetch: f, clientId, clientSecret, code, redirectUri }) {
   const d = await call(f, `${MP.api}/oauth/token`, {
-    method: 'POST', headers: json,
-    body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, grant_type: 'authorization_code', code, redirect_uri: redirectUri }),
+    method: 'POST', headers: form,
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: 'authorization_code', code, redirect_uri: redirectUri }).toString(),
   }, 'oauth/token');
   return normalizeToken(d);
 }
 
 export async function refreshAccessToken({ fetch: f, clientId, clientSecret, refreshToken }) {
   const d = await call(f, `${MP.api}/oauth/token`, {
-    method: 'POST', headers: json,
-    body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, grant_type: 'refresh_token', refresh_token: refreshToken }),
+    method: 'POST', headers: form,
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, grant_type: 'refresh_token', refresh_token: refreshToken }).toString(),
   }, 'oauth/refresh');
   return normalizeToken(d);
 }
