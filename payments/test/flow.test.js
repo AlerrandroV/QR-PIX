@@ -75,6 +75,8 @@ test('checkout: cria o pedido e o PIX com o preço do SERVIDOR e a referência d
   assert.equal(mpCall.headers['X-Idempotency-Key'], o.id);
   assert.match(mpCall.headers.Authorization, /^Bearer APP_USR-access-1/);   // usa o token DA VENDEDORA
   assert.match(mpCall.body.date_of_expiration, /-03:00$/);
+  // O Mercado Pago recusa validade menor que 30 minutos: precisa de folga sobre o prazo do pedido.
+  assert.ok(Date.parse(mpCall.body.date_of_expiration) - o.expiresAt >= 60_000);
   const row = w.db.raw.prepare('SELECT * FROM orders WHERE id = ?').get(o.id);
   assert.equal(row.seller_uid, 'vend1'); assert.equal(row.amount_cents, 4500); assert.equal(row.payer_email, 'cliente@exemplo.com');
 });

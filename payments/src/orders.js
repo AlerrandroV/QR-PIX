@@ -61,7 +61,7 @@ export async function createCheckout(ctx, input, ipKeyStr) {
     payment = await createPixPayment({
       fetch, accessToken, idempotencyKey: orderId, amountCents: cents,
       description: `${name} — ${store}`, payerEmail: email, externalReference: orderId,
-      notificationUrl: `${workerOrigin(env)}/v1/webhooks/mercadopago`, expiresAtMs: expiresAt,
+      notificationUrl: `${workerOrigin(env)}/v1/webhooks/mercadopago`, expiresAtMs: expiresAt + 2 * 60_000,
     });
   } catch (e) {
     await run(ctx.env.DB, "UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?", now(), orderId);

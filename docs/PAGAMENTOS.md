@@ -91,6 +91,8 @@ window.QRPIX_PAYMENTS_API = 'https://pagamentos.qrpix.site';
 
 e publique o site. Cada vendedor conecta a conta em **Loja → Pagamentos online** e liga "Aceitar pagamento online na loja".
 
+**Modo de teste:** com o endereço vazio, abra `https://qrpix.site/profile.html?pagamentos=teste` para ligar os pagamentos só naquele aparelho (`?pagamentos=off` desliga). As outras pessoas não veem nada.
+
 ### 4.4 Teste no sandbox (obrigatório antes de usar de verdade)
 
 Use credenciais e **usuários de teste** do Mercado Pago (um vendedor e um comprador). Percorra: conectar → ligar na loja → pagar um produto → ver o pedido virar **Pago** → reembolsar no painel e ver **Reembolsado** → desconectar. Veja nos logs do Worker (`npx wrangler tail`) qualquer `401 invalid_signature`: ele indica que o formato da assinatura (item 5.4) difere do que o código assume.
@@ -99,9 +101,9 @@ Use credenciais e **usuários de teste** do Mercado Pago (um vendedor e um compr
 
 O código foi escrito **sem acesso à documentação oficial**. Cada item abaixo é uma suposição a conferir. Se algo divergir, ajuste só `payments/src/mercadopago.js` (e `firebase-auth.js` no item 7) e os testes correspondentes.
 
-1. **OAuth:** `POST https://api.mercadopago.com/oauth/token`, corpo em formulário (`application/x-www-form-urlencoded`, como no guia oficial de Split/OAuth), com `client_id`, `client_secret`, `grant_type` (`authorization_code` ou `refresh_token`), `code`, `redirect_uri`; resposta com `access_token`, `refresh_token`, `user_id`, `expires_in`. URL de autorização `https://auth.mercadopago.com.br/authorization` com `client_id`, `response_type=code`, `platform_id=mp`, `state`, `redirect_uri`.
+1. **OAuth:** `POST https://api.mercadopago.com/oauth/token`, corpo em formulário (`application/x-www-form-urlencoded`; a API também aceita JSON, conferido), com `client_id`, `client_secret`, `grant_type` (`authorization_code` ou `refresh_token`), `code`, `redirect_uri`; resposta com `access_token`, `refresh_token`, `user_id`, `expires_in`. URL de autorização `https://auth.mercadopago.com.br/authorization` com `client_id`, `response_type=code`, `platform_id=mp`, `state`, `redirect_uri`.
 2. **Validade do token** (assumida em torno de 180 dias) e se o `refresh_token` troca a cada uso.
-3. **Criar PIX:** `POST /v1/payments` com `transaction_amount`, `description`, `payment_method_id: "pix"`, `payer.email`, `external_reference`, `notification_url`, `date_of_expiration` (formato ISO com `-03:00`) e cabeçalho `X-Idempotency-Key`. Resposta com `id` e `point_of_interaction.transaction_data.qr_code`. **Confirmar se `payer.email` basta** (ou se pedem nome e documento) e o **valor mínimo** do PIX.
+3. **Criar PIX:** `POST /v1/payments` com `transaction_amount`, `description`, `payment_method_id: "pix"`, `payer.email`, `external_reference`, `notification_url`, `date_of_expiration` (formato ISO com `-03:00`; a documentação exige de 30 minutos a 30 dias, por isso vai com 2 minutos de folga sobre o prazo do pedido) e cabeçalho `X-Idempotency-Key`. Resposta com `id` e `point_of_interaction.transaction_data.qr_code`. **Confirmar se `payer.email` basta** (ou se pedem nome e documento) e o **valor mínimo** do PIX.
 4. **Webhook:** cabeçalho `x-signature` no formato `ts=…,v1=…`; manifesto `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (partes ausentes omitidas, `data.id` em minúsculas se alfanumérico); HMAC-SHA256 com a assinatura secreta; unidade do `ts` (o código aceita segundos e milissegundos). **Se estiver errado, o webhook é recusado (falha segura) e nenhum pedido vira pago.**
 5. **Consulta:** `GET /v1/payments/{id}` com `status`, `external_reference`, `transaction_amount`, `currency_id`; e os significados de `approved`, `pending`, `in_process`, `cancelled`, `rejected`, `refunded`, `charged_back`.
 6. **`notification_url` por pagamento** é respeitada (em vez de só a configurada no painel).
