@@ -39,7 +39,7 @@ export async function createCheckout(ctx, input, ipKeyStr) {
   if (typeof sellerUid !== 'string' || !sellerUid) throw new HttpError(409, 'payments_disabled');
 
   const product = await getProductDoc(ctx, store, productId);
-  if (!product || product.available === false || !product.name) throw new HttpError(404, 'product_unavailable');
+  if (!product || product.ownerUid !== sellerUid || product.available === false || !product.name) throw new HttpError(404, 'product_unavailable');
   const cents = product.priceCents;
   const min = num(env.MIN_AMOUNT_CENTS, 100);
   if (!Number.isInteger(cents) || cents < min || cents > 100_000_000) throw new HttpError(409, 'invalid_price');
@@ -105,7 +105,9 @@ export async function handleMercadoPagoWebhook(ctx, request, rawBody) {
   try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { /* corpo vazio/inesperado */ }
   const url = new URL(request.url);
   const type = body.type || url.searchParams.get('type') || url.searchParams.get('topic');
-  const paymentId = String(body?.data?.id ?? url.searchParams.get('data.id') ?? '');
+  // Só o id da URL entra na assinatura; o do corpo não é assinado e precisa ser igual
+  const paymentId = url.searchParams.get('data.id') || '';
+  if (body?.data?.id != null && String(body.data.id) !== paymentId) throw new HttpError(400, 'id_mismatch');
   if (type !== 'payment' || !paymentId) return { handled: false, reason: 'ignored' };
 
   const order = await first(env.DB, "SELECT * FROM orders WHERE provider = 'mercadopago' AND provider_payment_id = ?", paymentId);

@@ -118,10 +118,23 @@
   });
 
   // Volta do Mercado Pago: o servidor redireciona para ?payments=connected|error
-  (function handleReturn() {
+  // confirm = falta concluir aqui, com o login de quem começou (o código vem no #, fora do alcance de servidores)
+  (async function handleReturn() {
     const q = new URLSearchParams(location.search).get('payments');
     if (!q) return;
+    const back = new URLSearchParams(location.hash.slice(1));
     history.replaceState(null, '', location.pathname);
+    if (q === 'confirm') {
+      UI.snackbar('Concluindo a conexão…', { duration: 0 });
+      try {
+        await Pay.finishMercadoPago({ code: back.get('code'), state: back.get('state') });
+        UI.snackbar('Mercado Pago conectado!', { duration: 6000 });
+      } catch (e) {
+        UI.snackbar(e.code === 'wrong_account' ? Pay.message(e) : 'Não foi possível conectar o Mercado Pago. Tente de novo.', { duration: 6000 });
+      }
+      renderPayments();
+      return;
+    }
     UI.snackbar(q === 'connected' ? 'Mercado Pago conectado!' : 'Não foi possível conectar o Mercado Pago. Tente de novo.', { duration: 6000 });
   })();
 

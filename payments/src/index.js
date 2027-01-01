@@ -1,9 +1,9 @@
 // QR PIX Pagamentos — Cloudflare Worker.
 // Rotas e proteção. A lógica fica em connections.js e orders.js.
 import { verifyFirebaseIdToken } from './firebase-auth.js';
-import { startConnection, completeConnection, getConnectionStatus, disconnect } from './connections.js';
+import { startConnection, completeConnection, returnToApp, getConnectionStatus, disconnect } from './connections.js';
 import { createCheckout, getOrderPublic, listOrders, handleMercadoPagoWebhook, housekeeping, deleteSellerData } from './orders.js';
-import { ipKey } from './ratelimit.js';
+import { enforceLimit, ipKey } from './ratelimit.js';
 import { HttpError, json, redact, unb64 } from './util.js';
 
 // Configuração obrigatória. Só os NOMES aparecem em /health (eles já são públicos no código).
@@ -67,18 +67,21 @@ export async function route(request, ctx) {
   requireConfig(env, needsMp ? [...BASE_CONFIG, ...MP_CONFIG] : BASE_CONFIG);
 
   // --- vendedor (login Firebase) ---
-  if (m === 'POST' && pathname === '/v1/connections/mercadopago/start') return json(await startConnection(ctx, await requireSeller(ctx, request)));
+  if (m === 'POST' && (pathname === '/v1/connections/mercadopago/start' || pathname === '/v1/connections/mercadopago/finish')) {
+    const uid = await requireSeller(ctx, request);
+    // Contas anônimas são grátis: o limite é por IP, para ninguém encher o banco
+    await enforceLimit(ctx, `oauth:${await ipKey(ctx, request)}`, 20, 10 * 60_000);
+    return json(pathname.endsWith('/start') ? await startConnection(ctx, uid) : await completeConnection(ctx, uid, await readJson(request)).then(() => ({ ok: true })));
+  }
   if (m === 'GET' && pathname === '/v1/connections') return json(await getConnectionStatus(ctx, await requireSeller(ctx, request)));
   if (m === 'DELETE' && pathname === '/v1/connections/mercadopago') { await disconnect(ctx, await requireSeller(ctx, request)); return json({ ok: true }); }
   if (m === 'GET' && pathname === '/v1/orders') return json({ orders: await listOrders(ctx, await requireSeller(ctx, request)) });
   if (m === 'DELETE' && pathname === '/v1/account') return json({ ok: true, deleted: await deleteSellerData(ctx, await requireSeller(ctx, request)) });
 
-  // --- retorno do OAuth (autenticado pelo "state" assinado) ---
+  // --- retorno do OAuth: só repassa ao app, que conclui com login em /finish ---
   if (m === 'GET' && pathname === '/v1/connections/mercadopago/callback') {
-    let status = 'connected';
-    try { await completeConnection(ctx, { code: url.searchParams.get('code'), state: url.searchParams.get('state') }); }
-    catch (e) { status = 'error'; console.warn('[oauth]', e.code || redact(e.message)); }
-    return new Response(null, { status: 302, headers: { Location: `${env.APP_ORIGIN}/profile.html?payments=${status}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+    const location = await returnToApp(ctx, { code: url.searchParams.get('code'), state: url.searchParams.get('state') });
+    return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   }
 
   // --- cliente (sem login) ---

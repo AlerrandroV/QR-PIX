@@ -46,6 +46,21 @@ Quem recebesse um "backup.json" de outra pessoa e o importasse poderia ter a con
 - 🔧 **`server.js`** (servidor local de desenvolvimento) deixava ler arquivos fora do projeto e a pasta `.git`. Agora valida o caminho e bloqueia pastas ocultas. Não afetava o site publicado.
 - ⚠️ **Dependência de CDN:** o Material Web é carregado de `esm.run`, e esse script roda com todo o poder do app. Empacotá-lo no repositório elimina esse risco e ainda ajuda o modo offline.
 
+## Revisão das regras e dos pagamentos (v2.2.2)
+
+Cada falha foi provada com um teste de ataque antes da correção; os testes ficaram no repositório.
+
+| Falha | O que permitia | Correção |
+|---|---|---|
+| Produtos órfãos | Liberar um @ deixando produtos: quem o assumisse ficava com itens de outro na vitrine, sem poder apagar | O dono atual apaga; app e servidor ignoram produto de outro dono |
+| Conexão do Mercado Pago sem conferir a conta | Link de autorização enviado a outra pessoa ligaria a conta dela à loja do atacante | A conexão só conclui com o login de quem começou (`/finish`) |
+| Imagem com conteúdo livre | Guardar aspas e HTML no campo de imagem (o app já filtrava na tela) | As regras exigem base64 puro |
+| Id do webhook lido do corpo | O corpo não é assinado (a reconsulta já impedia fraude) | Vale só o id assinado |
+| Início de conexão sem limite | Encher o banco com contas anônimas | Limite por IP, contando o bloco IPv6 |
+| Id de produto livre | Ids enormes ou com símbolos | Só letras e números, até 40 |
+
+**Limites conhecidos:** não há teto de produtos por loja nas regras; o limite de pedidos por loja (60/h) pode ser gasto por quem usar vários IPs; o App Check, se ligado no Firestore, exige trocar a leitura do catálogo no servidor.
+
 ## O que só você pode fazer (conta e console)
 
 1. Publicar as regras (`firestore.rules`) e ativar os logins. Veja `docs/FIREBASE.md`.

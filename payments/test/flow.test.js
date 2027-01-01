@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { handle } from '../src/index.js';
 import { housekeeping } from '../src/orders.js';
 import { signState } from '../src/crypto.js';
+import { ipv6Prefix } from '../src/ratelimit.js';
 import { makeWorld, req, idToken, webhookRequest, T0 } from './helpers.js';
 
 const call = (w, r) => handle(r, w.ctx);
@@ -16,15 +17,22 @@ async function connect(w, uid = 'vend1') {
   const state = new URL((await body(start)).url).searchParams.get('state');
   const cb = await call(w, req(`/v1/connections/mercadopago/callback?code=AUTHCODE&state=${encodeURIComponent(state)}`));
   assert.equal(cb.status, 302);
-  return { state, location: cb.headers.get('Location') };
+  const location = cb.headers.get('Location');
+  return { state, location, done: await finish(w, uid, { code: 'AUTHCODE', state }) };
+}
+async function finish(w, uid, payload) {
+  return call(w, req('/v1/connections/mercadopago/finish', { method: 'POST', body: payload, headers: uid ? await auth(w, uid) : {} }));
 }
 const checkout = (w, payload = {}, ip) => call(w, req('/v1/checkout', { method: 'POST', body: { store: 'doces.maria', productId: 'p1', email: 'cliente@exemplo.com', ...payload }, ip }));
 const pay = (w, id, status = 'approved', over = {}) => { Object.assign(w.mp.payments.get(String(id)), { status }, over); return call(w, webhookRequest(w, id)); };
 
 test('OAuth: conecta, guarda os tokens CRIPTOGRAFADOS e redireciona de volta ao app', async () => {
   const w = await makeWorld();
-  const { location } = await connect(w);
-  assert.equal(location, 'https://qrpix.site/profile.html?payments=connected');
+  const { location, done, state } = await connect(w);
+  const back = new URL(location);
+  assert.equal(back.origin + back.pathname + back.search, 'https://qrpix.site/profile.html?payments=confirm');
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(back.hash.slice(1))), { code: 'AUTHCODE', state });   // no #: não vai a servidores
+  assert.equal(done.status, 200);
   const row = w.db.raw.prepare('SELECT * FROM seller_connections').get();
   assert.equal(row.uid, 'vend1');
   assert.match(row.access_token_enc, /^v1\./);
@@ -39,21 +47,21 @@ test('OAuth: sem login não inicia; state repetido, adulterado, de outro segredo
   assert.equal((await call(w, req('/v1/connections/mercadopago/start', { method: 'POST' }))).status, 401);
   const { state } = await connect(w);
   // repetição do mesmo retorno (replay)
-  const again = await call(w, req(`/v1/connections/mercadopago/callback?code=X&state=${encodeURIComponent(state)}`));
-  assert.match(again.headers.get('Location'), /payments=error/);
+  assert.equal((await finish(w, 'vend1', { code: 'X', state })).status, 400);
   // estado forjado com o uid de outra pessoa
   const forged = await signState('segredo-errado', { uid: 'vitima', nonce: 'n', exp: w.t + 60_000 });
-  const f = await call(w, req(`/v1/connections/mercadopago/callback?code=X&state=${encodeURIComponent(forged)}`));
-  assert.match(f.headers.get('Location'), /payments=error/);
-  const noCode = await call(w, req(`/v1/connections/mercadopago/callback?state=${encodeURIComponent(state)}`));
-  assert.match(noCode.headers.get('Location'), /payments=error/);
+  assert.equal((await finish(w, 'vitima', { code: 'X', state: forged })).status, 400);
+  for (const q of [`code=X&state=${encodeURIComponent(forged)}`, `state=${encodeURIComponent(state)}`, 'code=X', '']) {
+    const res = await call(w, req('/v1/connections/mercadopago/callback?' + q));
+    assert.equal(res.headers.get('Location'), 'https://qrpix.site/profile.html?payments=error');
+  }
+  for (const code of [undefined, null, '', { a: 1 }]) assert.equal((await finish(w, 'vend1', { code, state })).status, 400);
   assert.equal(w.db.raw.prepare("SELECT COUNT(*) c FROM seller_connections WHERE uid = 'vitima'").get().c, 0);
 });
 
 test('OAuth: se o Mercado Pago recusa o código, nada é guardado', async () => {
   const w = await makeWorld(); w.mp.oauthFail = true;
-  const { location } = await connect(w);
-  assert.match(location, /payments=error/);
+  assert.equal((await connect(w)).done.status, 502);
   assert.equal(w.db.raw.prepare('SELECT COUNT(*) c FROM seller_connections').get().c, 0);
 });
 
@@ -217,7 +225,7 @@ test('expiração: pedido vencido aparece como expirado, mas um pagamento aprova
 test('isolamento: cada vendedor vê só os próprios pedidos; sem login não vê nada', async () => {
   const w = await makeWorld(); await connect(w, 'vend1');
   w.docs.set('stores/bolos.joao', { name: 'Bolos', username: 'bolos.joao', ownerUid: 'vend2', acceptsOnline: true });
-  w.docs.set('stores/bolos.joao/products/b1', { id: 'b1', name: 'Bolo', priceCents: 2000, available: true });
+  w.docs.set('stores/bolos.joao/products/b1', { id: 'b1', ownerUid: 'vend2', name: 'Bolo', priceCents: 2000, available: true });
   await connect(w, 'vend2');
   await checkout(w);
   await checkout(w, { store: 'bolos.joao', productId: 'b1' }, '203.0.113.77');
@@ -265,7 +273,7 @@ test('rotina diária: expira pendentes, apaga e-mail/PIX com 180+ dias e limpa e
 test('excluir conta: apaga conexão, pedidos e e-mails do vendedor, sem tocar nos de outro', async () => {
   const w = await makeWorld(); await connect(w, 'vend1');
   w.docs.set('stores/bolos.joao', { name: 'Bolos', username: 'bolos.joao', ownerUid: 'vend2', acceptsOnline: true });
-  w.docs.set('stores/bolos.joao/products/b1', { id: 'b1', name: 'Bolo', priceCents: 2000, available: true });
+  w.docs.set('stores/bolos.joao/products/b1', { id: 'b1', ownerUid: 'vend2', name: 'Bolo', priceCents: 2000, available: true });
   await connect(w, 'vend2');
   await checkout(w); await checkout(w, { store: 'bolos.joao', productId: 'b1' }, '203.0.113.77');
   assert.equal((await call(w, req('/v1/account', { method: 'DELETE' }))).status, 401);
@@ -326,4 +334,45 @@ test('rotas: desconhecida 404, corpo grande 413, JSON inválido 400, id de pedid
   assert.equal((await call(w, req('/v1/orders/' + '0'.repeat(32)))).status, 404);
   const h = await call(w, req('/health'));
   assert.equal(h.headers.get('Cache-Control'), 'no-store');
+});
+
+test('ataque: link de autorização enviado a outra pessoa não liga a conta dela à loja do atacante', async () => {
+  const w = await makeWorld();
+  const start = await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'atacante') }));
+  const state = new URL((await body(start)).url).searchParams.get('state');
+  // a vítima autoriza no Mercado Pago: o retorno sozinho não grava nada
+  await call(w, req(`/v1/connections/mercadopago/callback?code=DA_VITIMA&state=${encodeURIComponent(state)}`));
+  const count = () => w.db.raw.prepare('SELECT COUNT(*) c FROM seller_connections').get().c;
+  assert.equal(count(), 0);
+  assert.equal((await finish(w, 'vitima', { code: 'DA_VITIMA', state })).status, 403);
+  assert.equal((await finish(w, null, { code: 'DA_VITIMA', state })).status, 401);
+  assert.equal(count(), 0);
+  assert.equal(w.mp.calls.length, 0, 'o código da vítima nem chega a ser trocado');
+});
+
+test('ataque: produto deixado por outro dono no mesmo @ não pode ser vendido', async () => {
+  const w = await makeWorld(); await connect(w);
+  w.docs.set('stores/doces.maria/products/golpe', { id: 'golpe', ownerUid: 'antigo', name: 'Golpe', priceCents: 9900, available: true });
+  assert.equal((await checkout(w, { productId: 'golpe' })).status, 404);
+});
+
+test('ataque: assinatura válida de um pagamento não serve para outro id no corpo', async () => {
+  const w = await makeWorld(); await connect(w);
+  await checkout(w);
+  const r = webhookRequest(w, '555');
+  const pid = [...w.mp.payments.keys()][0];
+  w.mp.payments.get(pid).status = 'approved';
+  const res = await call(w, new Request(r.url, { method: 'POST', headers: r.headers, body: JSON.stringify({ type: 'payment', data: { id: pid } }) }));
+  assert.equal(res.status, 400);
+  assert.equal(w.db.raw.prepare('SELECT status FROM orders').get().status, 'pending');
+});
+
+test('ataque: encher o banco com contas grátis esbarra no limite por IP, e trocar de IPv6 no mesmo bloco não ajuda', async () => {
+  const w = await makeWorld();
+  const start = async (i) => (await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'anon' + i), ip: `2001:db8:1:2::${i.toString(16)}` }))).status;
+  for (let i = 1; i <= 20; i++) assert.equal(await start(i), 200);
+  assert.equal(await start(21), 429);
+  assert.equal((await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'outro'), ip: '2001:db8:1:3::1' }))).status, 200);
+  assert.equal(ipv6Prefix('2001:db8:1:2::1'), ipv6Prefix('2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd'));
+  assert.equal(ipv6Prefix('::1'), '0:0:0:0');
 });

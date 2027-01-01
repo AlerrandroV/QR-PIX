@@ -81,6 +81,8 @@ Depois associe um domínio ao Worker (por exemplo `pagamentos.qrpix.site`) no pa
 3. **Webhooks:** URL `https://<WORKER>/v1/webhooks/mercadopago`, evento **Pagamentos**. Copie a **assinatura secreta** para `MP_WEBHOOK_SECRET`.
 4. Copie o **Client ID** e o **Client Secret** para os segredos acima.
 
+O retorno (`callback`) não grava nada: devolve o código ao app, que conclui em `POST /v1/connections/mercadopago/finish` com o login de quem começou.
+
 ### 4.3 App
 
 Preencha `payments-config.js`:
