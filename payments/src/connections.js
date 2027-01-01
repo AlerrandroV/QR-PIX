@@ -17,11 +17,21 @@ export async function startConnection(ctx, uid) {
   return { url: authorizationUrl({ clientId: env.MP_CLIENT_ID, redirectUri: callbackUrl(env), state }) };
 }
 
-// Chamado pelo redirecionamento do Mercado Pago (sem login: quem autentica é o `state` assinado)
-export async function completeConnection(ctx, { code, state }) {
+// Volta do Mercado Pago: não conecta nada, só devolve code e state ao app. Vão no fragmento (#),
+// que o navegador não envia a servidores nem em Referer.
+export async function returnToApp(ctx, { code, state }) {
+  const ok = !!code && !!(await verifyState(ctx.env.STATE_SECRET, state, ctx.now()));
+  const base = `${ctx.env.APP_ORIGIN}/profile.html?payments=`;
+  return ok ? `${base}confirm#${new URLSearchParams({ code, state })}` : `${base}error`;
+}
+
+// Conclui a conexão COM LOGIN: a conta que termina tem de ser a que começou. Sem isso, um link de
+// autorização enviado a outra pessoa ligaria o Mercado Pago dela à loja de quem mandou o link.
+export async function completeConnection(ctx, uid, { code, state }) {
   const { env, now, fetch } = ctx;
   const st = await verifyState(env.STATE_SECRET, state, now());
-  if (!st || !code) throw new HttpError(400, 'invalid_state');
+  if (!st || typeof code !== 'string' || !code) throw new HttpError(400, 'invalid_state');
+  if (st.uid !== uid) throw new HttpError(403, 'wrong_account');
   // uso único: só a primeira chamada consegue marcar o nonce
   const used = await run(env.DB, 'UPDATE oauth_states SET used_at = ? WHERE nonce = ? AND uid = ? AND used_at IS NULL AND expires_at > ?', now(), st.nonce, st.uid, now());
   if (used !== 1) throw new HttpError(400, 'state_already_used');

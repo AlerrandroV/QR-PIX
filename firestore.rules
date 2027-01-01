@@ -29,8 +29,9 @@ service cloud.firestore {
 
     // Imagem só como data URL embutido (o app gera JPEG). Nada de URL externa:
     // ela permitiria rastrear quem abre a loja (IP) ou carregar conteúdo de terceiros.
+    // O conteúdo precisa ser base64 puro: sem aspas ou HTML escondidos.
     function imgOrNull(v, max) {
-      return v == null || (str(v, max) && v.matches('data:image/(png|jpeg|webp);base64,.*'));
+      return v == null || (str(v, max) && v.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}'));
     }
 
     // Mantenha esta lista igual à de firebase.js (RESERVED)
@@ -106,6 +107,7 @@ service cloud.firestore {
                                  'available', 'updatedAt', 'order', 'ownerUid'])
           && d.keys().hasAll(['id', 'name', 'ownerUid'])
           && d.id == productId
+          && productId.matches('^[A-Za-z0-9]{1,40}$')
           && d.ownerUid == me()
           && str(d.name, 60) && d.name.size() > 0
           && str(d.get('description', ''), 500)
@@ -124,7 +126,12 @@ service cloud.firestore {
           && validProduct(request.resource.data, productId)
           && getAfter(/databases/$(database)/documents/stores/$(username)).data.ownerUid == me();
 
-        allow delete: if isOwner(resource.data);
+        // O dono ATUAL da loja também apaga: se alguém liberar um @ deixando produtos para trás,
+        // quem assumir o @ consegue limpar (senão ficaria com produtos de outro na vitrine).
+        allow delete: if isOwner(resource.data)
+          || (signedIn()
+              && exists(/databases/$(database)/documents/stores/$(username))
+              && get(/databases/$(database)/documents/stores/$(username)).data.ownerUid == me());
       }
     }
 

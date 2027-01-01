@@ -257,3 +257,34 @@ test('coleções desconhecidas ficam bloqueadas', async () => {
   await assertFails(as('maria').doc('qualquer/coisa').set({ a: 1 }));
   await assertFails(anon().doc('qualquer/coisa').get());
 });
+
+test('produtos órfãos: quem assume um @ abandonado consegue limpar o que o dono antigo deixou', async () => {
+  // O atacante publica, cadastra um produto e apaga só a loja (sem os produtos), liberando o @.
+  await publish(as('mal'), 'mal', 'doces.maria', ['golpe1']);
+  const mal = as('mal');
+  const b = mal.batch();
+  b.delete(mal.doc('stores/doces.maria')); b.delete(mal.doc('owners/mal'));
+  await assertSucceeds(b.commit());
+  await publish(as('maria'), 'maria', 'doces.maria', ['p1']);
+  await assertSucceeds(as('maria').doc('stores/doces.maria/products/golpe1').delete());
+  await publish(as('joao'), 'joao', 'bolos.joao');
+  await assertFails(as('joao').doc('stores/doces.maria/products/p1').delete());   // terceiros continuam sem poder
+});
+
+test('imagem: o conteúdo precisa ser base64 de verdade (nada de aspas ou HTML escondido)', async () => {
+  await publish(as('maria'), 'maria', 'doces.maria');
+  const db = as('maria');
+  const ruim = 'data:image/png;base64,AAAA"><img src=x onerror=alert(1)>';
+  await assertFails(db.doc('stores/doces.maria').set(storeDoc('maria', 'doces.maria', { avatarDataUrl: ruim })));
+  await assertFails(db.doc('stores/doces.maria/products/p1').set(productDoc('maria', 'p1', { imageDataUrl: ruim })));
+  const grande = 'data:image/jpeg;base64,' + 'Ab9+/'.repeat(23000) + '==';
+  await assertSucceeds(db.doc('stores/doces.maria').set(storeDoc('maria', 'doces.maria', { avatarDataUrl: grande })));
+  await assertSucceeds(db.doc('stores/doces.maria/products/p1').set(productDoc('maria', 'p1', { imageDataUrl: 'data:image/jpeg;base64,' + 'Ab9+'.repeat(60000) })));
+});
+
+test('produto: id fora do formato do app é recusado', async () => {
+  await publish(as('maria'), 'maria', 'doces.maria');
+  for (const id of ['a b', 'x"onclick', 'a'.repeat(41)]) {
+    await assertFails(as('maria').doc('stores/doces.maria/products/' + id).set(productDoc('maria', id)));
+  }
+});

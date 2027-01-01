@@ -33,6 +33,7 @@
     store_not_found: 'Loja não encontrada.',
     invalid_email: 'Confira o e-mail digitado.',
     invalid_price: 'Este produto não tem um preço válido para pagamento online.',
+    wrong_account: 'Esta autorização foi iniciada em outra conta. Toque em Conectar e tente de novo.',
     rate_limited: 'Muitas tentativas. Espere alguns minutos e tente de novo.',
     network: 'Sem conexão. Tente de novo.',
   };
@@ -43,6 +44,7 @@
     api,
     // vendedor
     async startMercadoPago() { return api('/v1/connections/mercadopago/start', { method: 'POST', auth: true }); },
+    async finishMercadoPago({ code, state }) { return api('/v1/connections/mercadopago/finish', { method: 'POST', auth: true, body: { code, state } }); },
     async connections() { return api('/v1/connections', { auth: true }); },
     async disconnectMercadoPago() { return api('/v1/connections/mercadopago', { method: 'DELETE', auth: true }); },
     async orders() { return (await api('/v1/orders', { auth: true })).orders; },

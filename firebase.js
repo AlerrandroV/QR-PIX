@@ -200,7 +200,8 @@ export async function fetchStore(username) {
   const snap = await getDoc(doc(db, STORES, id));
   if (!snap.exists()) return null;
   const items = await getDocs(collection(db, STORES, id, 'products'));
-  const products = items.docs.map((d) => d.data()).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  // Só produtos do dono atual: sobras de quem usou este @ antes não aparecem
+  const products = items.docs.map((d) => d.data()).filter((x) => x.ownerUid === snap.data().ownerUid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const { ownerUid, productCount, updatedAt, ...profile } = snap.data();
   return { profile, products: products.map(({ ownerUid: _o, order, ...p }) => p) };
 }

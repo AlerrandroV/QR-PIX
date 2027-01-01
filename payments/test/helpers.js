@@ -109,8 +109,8 @@ export async function makeWorld(opts = {}) {
   world.env = env;
   // dados: loja da vendedora "vend1" com 2 produtos
   docs.set('stores/doces.maria', { name: 'Doces da Maria', username: 'doces.maria', ownerUid: 'vend1', acceptsOnline: true });
-  docs.set('stores/doces.maria/products/p1', { id: 'p1', name: 'Bolo de cenoura', priceCents: 4500, available: true });
-  docs.set('stores/doces.maria/products/p2', { id: 'p2', name: 'Torta esgotada', priceCents: 3800, available: false });
+  docs.set('stores/doces.maria/products/p1', { id: 'p1', ownerUid: 'vend1', name: 'Bolo de cenoura', priceCents: 4500, available: true });
+  docs.set('stores/doces.maria/products/p2', { id: 'p2', ownerUid: 'vend1', name: 'Torta esgotada', priceCents: 3800, available: false });
   return world;
 }
 
