@@ -83,6 +83,8 @@ Depois associe um domínio ao Worker (por exemplo `pagamentos.qrpix.site`) no pa
 
 O retorno (`callback`) não grava nada: devolve o código ao app, que conclui em `POST /v1/connections/mercadopago/finish` com o login de quem começou.
 
+Ao concluir, o app mostra qual conta foi ligada (nome e e-mail mascarado, de `/users/me`, sem guardar) e oferece **Usar outra conta**: o Mercado Pago não pergunta, usa a que está aberta no navegador. Se a consulta falhar, aparece só o número da conta.
+
 ### 4.3 App
 
 Preencha `payments-config.js`:

@@ -71,7 +71,7 @@ export async function route(request, ctx) {
     const uid = await requireSeller(ctx, request);
     // Contas anônimas são grátis: o limite é por IP, para ninguém encher o banco
     await enforceLimit(ctx, `oauth:${await ipKey(ctx, request)}`, 20, 10 * 60_000);
-    return json(pathname.endsWith('/start') ? await startConnection(ctx, uid) : await completeConnection(ctx, uid, await readJson(request)).then(() => ({ ok: true })));
+    return json(pathname.endsWith('/start') ? await startConnection(ctx, uid) : await completeConnection(ctx, uid, await readJson(request)));
   }
   if (m === 'GET' && pathname === '/v1/connections') return json(await getConnectionStatus(ctx, await requireSeller(ctx, request)));
   if (m === 'DELETE' && pathname === '/v1/connections/mercadopago') { await disconnect(ctx, await requireSeller(ctx, request)); return json({ ok: true }); }

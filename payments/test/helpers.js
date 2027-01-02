@@ -67,6 +67,7 @@ export function makeMp() {
       mp.tokenCounter += 1;
       return reply({ access_token: `APP_USR-access-${mp.tokenCounter}-xxxxxxxx`, refresh_token: `TG-refresh-${mp.tokenCounter}-xxxxxxxx`, user_id: 777, expires_in: 15552000 });
     }
+    if (u.pathname === '/users/me') return mp.meFail ? reply({ message: 'x' }, 403) : reply({ id: 777, nickname: 'DOCESDAMARIA', email: 'maria.doces@exemplo.com', identification: { number: '123' } });
     if (u.pathname === '/v1/payments' && method === 'POST') {
       const id = String(1_000_000_000 + ++mp.seq);
       const p = { id: Number(id), status: 'pending', transaction_amount: body.transaction_amount, currency_id: 'BRL', external_reference: body.external_reference, auth: init.headers.Authorization };

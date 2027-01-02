@@ -53,6 +53,23 @@ export async function refreshAccessToken({ fetch: f, clientId, clientSecret, ref
   return normalizeToken(d);
 }
 
+// Nome e e-mail (mascarado) da conta, para o vendedor conferir QUAL conta foi ligada.
+// É só informativo e a rota não está na documentação de OAuth: se falhar ou demorar, devolve null.
+export async function getAccountLabel({ fetch: f, accessToken }) {
+  try {
+    const res = await f(`${MP.api}/users/me`, { headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const text = (v) => (typeof v === 'string' ? v.trim().slice(0, 80) : '');
+    return { name: text(d.nickname) || text(d.first_name) || null, email: maskEmail(text(d.email)) };
+  } catch { return null; }
+}
+
+export function maskEmail(email) {
+  const m = /^([^\s@]+)@([^\s@]+)$/.exec(email || '');
+  return m ? `${m[1].slice(0, m[1].length > 4 ? 3 : 1)}***@${m[2]}` : null;
+}
+
 function normalizeToken(d) {
   if (!d || !d.access_token) throw new HttpError(502, 'provider_error', 'token ausente');
   return {

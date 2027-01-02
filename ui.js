@@ -225,11 +225,13 @@
     snackEl.querySelector('.snackbar__close')?.addEventListener('click', hideSnackbar);
 
     clearTimeout(snackTimer);
-    requestAnimationFrame(() => snackEl.classList.add('is-visible'));
+    snackFrame = requestAnimationFrame(() => snackEl.classList.add('is-visible'));
     if (duration > 0) snackTimer = setTimeout(hideSnackbar, duration);
   }
 
+  let snackFrame = 0;
   function hideSnackbar() {
+    cancelAnimationFrame(snackFrame);   // escondido antes de aparecer: não reaparece
     clearTimeout(snackTimer);
     snackEl && snackEl.classList.remove('is-visible');
   }

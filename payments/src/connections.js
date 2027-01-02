@@ -1,7 +1,7 @@
 // Conexão do vendedor com o Mercado Pago (OAuth) e uso seguro do token.
 import { first, run } from './db.js';
 import { signState, verifyState, encryptSecret, decryptSecret } from './crypto.js';
-import { authorizationUrl, exchangeCode, refreshAccessToken } from './mercadopago.js';
+import { authorizationUrl, exchangeCode, refreshAccessToken, getAccountLabel } from './mercadopago.js';
 import { HttpError, randomId, workerOrigin } from './util.js';
 
 const PROVIDER = 'mercadopago';
@@ -38,7 +38,7 @@ export async function completeConnection(ctx, uid, { code, state }) {
 
   const tok = await exchangeCode({ fetch, clientId: env.MP_CLIENT_ID, clientSecret: env.MP_CLIENT_SECRET, code, redirectUri: callbackUrl(env) });
   await saveTokens(ctx, st.uid, tok);
-  return { uid: st.uid };
+  return { ok: true, account: await describeAccount(ctx, tok.userId, tok.accessToken) };
 }
 
 async function saveTokens(ctx, uid, tok) {
@@ -74,9 +74,17 @@ export async function getAccessToken(ctx, uid) {
   return decryptSecret(env.ENCRYPTION_KEY, row.access_token_enc, aad(uid));
 }
 
+// Nada disso é guardado: nome e e-mail são consultados na hora e só vão para o próprio vendedor
+async function describeAccount(ctx, userId, accessToken) {
+  return { id: userId || null, name: null, email: null, ...(await getAccountLabel({ fetch: ctx.fetch, accessToken })) };
+}
+
 export async function getConnectionStatus(ctx, uid) {
   const row = await first(ctx.env.DB, 'SELECT provider_user_id, created_at, expires_at FROM seller_connections WHERE uid = ? AND provider = ?', uid, PROVIDER);
-  return { mercadopago: row ? { connected: true, connectedAt: row.created_at, expiresAt: row.expires_at } : { connected: false } };
+  if (!row) return { mercadopago: { connected: false } };
+  let account = { id: row.provider_user_id || null, name: null, email: null };
+  try { account = await describeAccount(ctx, row.provider_user_id, await getAccessToken(ctx, uid)); } catch { /* segue só com o número */ }
+  return { mercadopago: { connected: true, connectedAt: row.created_at, expiresAt: row.expires_at, account } };
 }
 
 export async function disconnect(ctx, uid) {

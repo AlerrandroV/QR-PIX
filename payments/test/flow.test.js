@@ -174,7 +174,7 @@ test('webhook: assinatura inválida, corpo adulterado ou chave errada → 401 e 
     assert.equal((await call(w, r)).status, 401);
   }
   assert.equal(w.db.raw.prepare('SELECT status FROM orders').get().status, 'pending');
-  assert.equal(w.mp.calls.filter((c) => c.method === 'GET').length, 0, 'sem assinatura válida nem consulta o provedor');
+  assert.equal(w.mp.calls.filter((c) => c.path.startsWith('/v1/payments/')).length, 0, 'sem assinatura válida nem consulta o provedor');
 });
 
 test('webhook: valor ou referência diferentes do pedido NÃO viram pagamento', async () => {
@@ -375,4 +375,18 @@ test('ataque: encher o banco com contas grátis esbarra no limite por IP, e troc
   assert.equal((await call(w, req('/v1/connections/mercadopago/start', { method: 'POST', headers: await auth(w, 'outro'), ip: '2001:db8:1:3::1' }))).status, 200);
   assert.equal(ipv6Prefix('2001:db8:1:2::1'), ipv6Prefix('2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd'));
   assert.equal(ipv6Prefix('::1'), '0:0:0:0');
+});
+
+test('conta ligada: o vendedor vê qual é (e-mail mascarado, sem documento); se a consulta falhar, fica o número', async () => {
+  const w = await makeWorld();
+  const conta = { id: '777', name: 'DOCESDAMARIA', email: 'mar***@exemplo.com' };
+  assert.deepEqual(await body((await connect(w)).done), { ok: true, account: conta });
+  const status = async (uid) => (await body(await call(w, req('/v1/connections', { headers: await auth(w, uid) })))).mercadopago;
+  assert.deepEqual((await status('vend1')).account, conta);
+  assert.deepEqual(await status('outro'), { connected: false });
+  w.mp.meFail = true;
+  const s = await status('vend1');
+  assert.equal(s.connected, true);
+  assert.deepEqual(s.account, { id: '777', name: null, email: null });
+  assert.equal((await connect(w)).done.status, 200, 'a conexão não depende dessa consulta');
 });
