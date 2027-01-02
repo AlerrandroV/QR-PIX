@@ -51,19 +51,54 @@
   // ── Pagamentos online (Mercado Pago) ──────────────────────────
   const Pay = window.Payments;
   let payConnected = false;
+  // "DOCESDAMARIA (mar***@exemplo.com)"; sem nome nem e-mail, o número da conta
+  function accountText(a) {
+    if (!a) return '';
+    if (a.name && a.email) return `${a.name} (${a.email})`;
+    return a.name || a.email || (a.id ? 'nº ' + a.id : '');
+  }
+
+  // O Mercado Pago não pergunta qual conta usar: aproveita a que está aberta no navegador.
+  async function confirmAccount(account) {
+    const who = accountText(account);
+    const choice = await UI.dialog({
+      icon: 'account_circle',
+      title: 'É esta a conta certa?',
+      body: (who ? `Conta do Mercado Pago ligada: ${who}. ` : 'O Mercado Pago foi ligado. ') +
+        'O dinheiro das vendas vai cair nela. O Mercado Pago usa a conta que já está aberta neste navegador, sem perguntar.',
+      actions: [{ label: 'Usar outra conta', value: 'other' }, { label: 'É esta', value: 'ok', variant: 'filled' }],
+    });
+    if (choice !== 'other') return UI.snackbar('Mercado Pago conectado!', { duration: 6000 });
+    try { await Pay.disconnectMercadoPago(); }
+    catch { return UI.snackbar('Não foi possível desconectar agora. Toque em Desconectar e tente de novo.', { duration: 6000 }); }
+    const acceptedBefore = (await D.profile.get())?.acceptsOnline;
+    if (acceptedBefore) { await D.profile.save({ acceptsOnline: false }); await publishNow(); }
+    const open = await UI.dialog({
+      icon: 'switch_account',
+      title: 'Como usar outra conta',
+      body: 'A conta foi desligada. Abra o site do Mercado Pago neste mesmo navegador, saia da conta atual e entre na outra. Depois volte aqui e toque em Conectar Mercado Pago.',
+      actions: [{ label: 'Agora não', value: false }, { label: 'Abrir Mercado Pago', value: true, variant: 'filled' }],
+    });
+    if (open) window.open('https://www.mercadopago.com.br/', '_blank', 'noopener');
+  }
 
   async function renderPayments() {
     const sec = $('sec-pay');
     if (!Pay.enabled() || !profile?.name) { sec.hidden = true; return; }
     sec.hidden = false;
     let loaded = true;
-    try { payConnected = !!(await Pay.connections()).mercadopago?.connected; }
+    let who = '';
+    try {
+      const mp = (await Pay.connections()).mercadopago;
+      payConnected = !!mp?.connected;
+      who = accountText(mp?.account);
+    }
     catch { loaded = false; payConnected = false; }
 
     $('pay-mp-text').textContent = !loaded
       ? 'Não foi possível verificar agora. Toque para tentar de novo.'
       : payConnected
-        ? 'Conta conectada. Os pagamentos caem direto na sua conta.'
+        ? `Conta conectada${who ? ': ' + who : ''}. Os pagamentos caem direto nela.`
         : 'Receba PIX com confirmação automática. Conecte sua conta para começar.';
     $('pay-mp-icon').textContent = !loaded ? 'refresh' : payConnected ? 'link_off' : 'link';
     $('pay-mp-label').textContent = !loaded ? 'Tentar de novo' : payConnected ? 'Desconectar Mercado Pago' : 'Conectar Mercado Pago';
@@ -81,7 +116,7 @@
       const ok = await UI.confirm({
         icon: 'link_off',
         title: 'Desconectar o Mercado Pago?',
-        body: 'Sua loja deixa de aceitar pagamento online e apagamos do servidor a autorização guardada. Os pedidos já feitos continuam na lista.',
+        body: 'Sua loja deixa de aceitar pagamento online e apagamos do servidor a autorização guardada. Os pedidos já feitos continuam na lista, mas um PIX ainda não pago deixa de ser confirmado aqui. Para trocar de conta, saia da atual no site do Mercado Pago antes de conectar de novo.',
         confirmLabel: 'Desconectar',
         danger: true,
       });
@@ -127,8 +162,9 @@
     if (q === 'confirm') {
       UI.snackbar('Concluindo a conexão…', { duration: 0 });
       try {
-        await Pay.finishMercadoPago({ code: back.get('code'), state: back.get('state') });
-        UI.snackbar('Mercado Pago conectado!', { duration: 6000 });
+        const { account } = await Pay.finishMercadoPago({ code: back.get('code'), state: back.get('state') });
+        UI.hideSnackbar();
+        await confirmAccount(account);
       } catch (e) {
         UI.snackbar(e.code === 'wrong_account' ? Pay.message(e) : 'Não foi possível conectar o Mercado Pago. Tente de novo.', { duration: 6000 });
       }

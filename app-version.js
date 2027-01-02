@@ -3,7 +3,7 @@
    Controle de versão e cache do Service Worker.
 ================================================================= */
 
-const APP_VERSION = '2.2.2';
+const APP_VERSION = '2.2.3';
 
 // Exporta para uso como módulo ES
 if (typeof module !== 'undefined') module.exports = { APP_VERSION };
