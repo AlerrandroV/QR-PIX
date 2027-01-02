@@ -85,7 +85,11 @@ venda    { id, createdAt, paidAt, method: 'mercadopago'|'pix',
 
 **Risco a resolver primeiro:** a API de pagamentos usada hoje recebe o e-mail do pagador, e a maquininha não deve pedi-lo.
 1. Testar com um endereço técnico fixo do projeto (`cobranca@qrpix.site`), num pagamento real de R$ 1,00.
-2. Se o Mercado Pago recusar ou bloquear, usar a API de QR Code presencial. Ela exige cadastrar loja com endereço e
+   O e-mail da própria conta que recebe não serve: dá "Você não pode pagar a si mesmo" (mercadopago.com.br/ajuda/36988).
+   O endereço precisa não ter conta no Mercado Pago.
+2. Se um endereço único para todos os vendedores for recusado ou bloqueado, cada vendedor informa, uma vez só, **outro** e-mail dele,
+   sem conta no Mercado Pago. Fica guardado só para gerar as cobranças.
+3. Se nada disso funcionar, usar a API de QR Code presencial. Ela exige cadastrar loja com endereço e
    coordenadas, e a documentação diz que **essas lojas aparecem no mapa do Mercado Pago**. Por isso não é a primeira opção.
 
 ## Cópia na nuvem
